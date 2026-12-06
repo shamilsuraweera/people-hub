@@ -4,7 +4,7 @@ $err = fn($k) => isset($errors[$k]) ? '<span class="err">' . e($errors[$k]) . '<
 ?>
 <div class="page-head"><h1><?= e($title) ?></h1></div>
 <?php if (isset($errors['_'])): ?><div class="alert alert-error"><?= e($errors['_']) ?></div><?php endif; ?>
-<form method="post" action="<?= $mode === 'create' ? '/users' : '/users/' . (int) $u['id'] ?>" class="panel grid-form" novalidate><?= csrf_field() ?>
+<form method="post" action="<?= $mode === 'create' ? '/users' : '/users/' . (int) $u['id'] ?>" class="cx-card panel grid-form" novalidate><?= csrf_field() ?>
   <label>Name *<input name="name" value="<?= $v('name') ?>" required><?= $err('name') ?></label>
   <label>Email *<input type="email" name="email" value="<?= $v('email') ?>" required><?= $err('email') ?></label>
   <label>Role *<select name="role_id"><option value="">—</option>

@@ -15,12 +15,14 @@ $initials = strtoupper(implode('', array_map(fn($w) => $w[0] ?? '', array_slice(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
 <title><?= e($title ?? 'PeopleHub') ?> · PeopleHub</title>
-<link rel="stylesheet" href="<?= e(asset('/assets/css/tokens.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/assets/css/base.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/assets/css/components.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/assets/css/layout.css')) ?>">
-<script type="module" src="<?= e(asset('/assets/js/app.js')) ?>"></script>
+<link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/base.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/layout.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/charts.css')) ?>">
+<script type="module" src="<?= e(asset('js/app.js')) ?>"></script>
 </head>
 <body>
 <div class="shell">

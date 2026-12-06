@@ -4,7 +4,7 @@ $err = fn($k) => isset($errors[$k]) ? '<span class="err">' . e($errors[$k]) . '<
 $sel = fn($k, $val) => (string) ($e[$k] ?? '') === (string) $val ? 'selected' : '';
 ?>
 <div class="page-head"><h1><?= e($title) ?></h1></div>
-<form method="post" action="<?= $mode === 'create' ? '/employees' : '/employees/' . (int) $e['id'] ?>" class="panel grid-form" novalidate>
+<form method="post" action="<?= $mode === 'create' ? '/employees' : '/employees/' . (int) $e['id'] ?>" class="cx-card panel grid-form" novalidate>
   <?= csrf_field() ?>
   <h3 class="full">Personal</h3>
   <label>First name *<input name="first_name" value="<?= $v('first_name') ?>" required><?= $err('first_name') ?></label>

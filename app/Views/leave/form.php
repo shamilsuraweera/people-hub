@@ -1,7 +1,7 @@
 <?php $title = 'Request leave'; $o = fn($k) => e($old[$k] ?? ''); ?>
 <div class="page-head"><h1>Request leave</h1></div>
 <?php if ($error): ?><div class="alert alert-error" role="alert"><?= e($error) ?></div><?php endif; ?>
-<form method="post" action="/leave" class="panel grid-form" id="leave-form">
+<form method="post" action="/leave" class="cx-card panel grid-form" id="leave-form">
   <?= csrf_field() ?>
   <label>Leave type<select name="leave_type_id" required>
     <?php foreach ($types as $t): ?><option value="<?= (int) $t['id'] ?>" <?= (string) ($old['leave_type_id'] ?? '') === (string) $t['id'] ? 'selected' : '' ?>><?= e($t['name']) ?></option><?php endforeach; ?></select></label>

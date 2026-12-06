@@ -213,7 +213,7 @@ final class ContrastTest extends TestCase
 
     public function testComponentStylesheetsContainNoRawColours(): void
     {
-        $files = array_filter(glob(self::CSS_DIR . '*.css') ?: [], fn($f) => !in_array(basename($f), ['tokens.css', 'app.css'], true));
+        $files = array_filter(glob(self::CSS_DIR . '*.css') ?: [], fn($f) => !in_array(basename($f), ['tokens.css'], true));
         $bad = [];
         foreach ($files as $f) {
             $src = preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents($f));

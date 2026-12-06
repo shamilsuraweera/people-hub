@@ -7,11 +7,12 @@ $f = flash();
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
 <title>Sign in · PeopleHub</title>
-<link rel="stylesheet" href="<?= e(asset('/assets/css/tokens.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/assets/css/base.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/assets/css/components.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('/assets/css/layout.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/base.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/layout.css')) ?>">
 </head>
 <body class="guest cx-glow">
 <div class="login-card cx-card">

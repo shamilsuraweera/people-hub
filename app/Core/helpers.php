@@ -63,3 +63,15 @@ function asset(string $path): string
     $file = dirname(__DIR__, 2) . '/public/assets/' . $path;
     return '/assets/' . $path . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
+
+/** Status pill. Colour carries meaning, the text always carries it too (never colour alone). */
+function status_pill(string $status, ?string $label = null): string
+{
+    $tone = match ($status) {
+        'active', 'approved', 'locked', 'present', 'done' => 'success',
+        'probation', 'pending_manager', 'pending_hr', 'draft', 'late', 'short', 'open' => 'warning',
+        'resigned', 'terminated', 'rejected', 'absent', 'disabled', 'cancelled' => 'danger',
+        default => 'plain',
+    };
+    return '<span class="pill pill-' . $tone . '">' . e($label ?? str_replace('_', ' ', $status)) . '</span>';
+}

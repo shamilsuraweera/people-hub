@@ -4,7 +4,7 @@ export function labelTables(root) {
     const heads = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
     table.querySelectorAll('tbody tr').forEach(tr => {
       [...tr.children].forEach((td, i) => {
-        if (td.tagName === 'TD' && !td.hasAttribute('data-label') && heads[i]) td.setAttribute('data-label', heads[i]);
+        if (td.colSpan === 1 && td.tagName === 'TD' && !td.hasAttribute('data-label') && heads[i]) td.setAttribute('data-label', heads[i]);
       });
     });
   });

@@ -47,10 +47,21 @@ composer test        # PHPUnit: 93 tests against the separate DB_NAME_TEST datab
 ```
 Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) document upload validation, manual attendance corrections and absence counting, and the holiday calendar.
 
+## Interface
+
+A token-driven design system ("Cortex") in plain CSS and small vanilla-JS modules, with no build step on the server: light/dark/system theme and seven accent colours (stored in a whitelisted cookie and rendered server-side, so there is no flash and no inline script), a collapsible sidebar, a phone slide-in menu, Fluent icons from a committed SVG sprite, a self-hosted Manrope font, tables that become card lists on phones, SVG-free CSS charts, and `<dialog>` confirmations. A PHPUnit test checks WCAG AA contrast of every text/background token pair in both themes. Needs a browser with CSS `light-dark()` (Chrome 123+, Safari 17.5+, Firefox 120+).
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard-light.png) | ![Reports, dark](docs/screenshots/reports-dark.png) |
+| ![Employees](docs/screenshots/employees-light.png) | ![Phone](docs/screenshots/employees-mobile-dark.png) |
+
+Node is only needed to regenerate the icon sprite and fonts (`npm run build:icons`, `npm run build:fonts`); the outputs are committed.
+
 ## Layout
 
 ```
-public/        front controller, assets
+public/        front controller, assets (css tokens/base/components/layout/charts, js ES modules, icons.svg, fonts)
 app/Core/      Router, DB, Auth, ApiAuth, Csrf, Session, Validator, Audit
 app/Services/  LeaveService, PayrollService, AttendanceService, OnboardingService, ReportService, Notifier
 app/Controllers, app/Models, app/Views

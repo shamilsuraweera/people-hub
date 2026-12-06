@@ -145,6 +145,9 @@ final class PayrollService
         if ((int) $run['created_by'] === $userId) {
             return 'A different user must approve this run (four-eyes control).';
         }
+        if ($run['include_absences'] && ($open = AbsenceService::openCount($run['period'])) > 0) {
+            return "$open absence quer" . ($open === 1 ? 'y is' : 'ies are') . ' still open for ' . $run['period'] . '. Resolve them under Attendance, then recalculate the draft and approve.';
+        }
         DB::update('payroll_runs', ['status' => 'approved', 'approved_by' => $userId], 'id=?', [$runId]);
         Audit::log('approve', 'payroll_run', $runId);
         foreach (DB::all('SELECT e.user_id FROM payslips p JOIN employees e ON e.id=p.employee_id WHERE p.run_id=? AND e.user_id IS NOT NULL', [$runId]) as $r) {

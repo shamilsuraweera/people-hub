@@ -9,6 +9,15 @@ $cols = ['basic' => 'Basic', 'allowances' => 'Allow.', 'no_pay_amount' => 'No-pa
       <?php else: ?><form method="post" action="/payroll/<?= (int) $run['id'] ?>/approve"><?= csrf_field() ?><button class="btn btn-primary">Approve</button></form><?php endif; ?>
     <?php elseif ($run['status'] === 'approved'): ?><form method="post" action="/payroll/<?= (int) $run['id'] ?>/lock"><?= csrf_field() ?><button class="btn btn-primary">Lock</button></form><?php endif; ?>
   </div></div>
+<?php if ($run['include_absences'] && $run['status'] === 'draft'): $openQ = \App\Services\AbsenceService::openCount($run['period']); ?>
+<div class="cx-card panel">
+  <form method="post" action="/payroll/<?= (int) $run['id'] ?>/absence-notice" class="inline-form"><?= csrf_field() ?>
+    <button class="btn"><?= icon('mail') ?><?= $run['absence_notice_at'] ? 'Re-send absence notice' : 'Notify employees of absence deductions' ?></button>
+    <span class="muted note-inline"><?= $run['absence_notice_at'] ? 'Last sent ' . e($run['absence_notice_at']) . '. ' : 'Employees can then query a day before you approve. ' ?>
+      <?php if ($openQ): ?><a href="/attendance?period=<?= e($run['period']) ?>"><strong class="danger-text"><?= $openQ ?> open quer<?= $openQ === 1 ? 'y' : 'ies' ?></strong></a> block approval.<?php else: ?>No open queries.<?php endif; ?></span>
+  </form>
+</div>
+<?php endif; ?>
 <?php if ($run['include_absences']): ?>
 <div class="cx-card panel"><strong>Unexplained absences are deducted in this run.</strong>
   <?= (int) $abs['people'] ?> employee(s), <?= e($abs['days']) ?> day(s), LKR <?= money($abs['amount']) ?> (basic ÷ 30 per day).

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{Audit, Auth, Controller, DB};
-use App\Services\PayrollService;
+use App\Services\{AbsenceService, PayrollService};
 use Dompdf\Dompdf;
 
 final class PayrollController extends Controller
@@ -60,6 +60,13 @@ final class PayrollController extends Controller
     {
         $err = PayrollService::approve((int) $this->run($id)['id'], (int) Auth::id());
         flash($err ? 'error' : 'success', $err ?? 'Payroll approved.');
+        $this->redirect("/payroll/$id");
+    }
+
+    public function absenceNotice(string $id): void
+    {
+        $r = AbsenceService::notifyRun((int) $this->run($id)['id']);
+        flash(isset($r['error']) ? 'error' : 'success', $r['error'] ?? "Notice sent to {$r['notified']} employee(s).");
         $this->redirect("/payroll/$id");
     }
 

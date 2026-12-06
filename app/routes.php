@@ -50,6 +50,8 @@ $router->get('/attendance/import', [AttendanceController::class, 'importForm'], 
 $router->get('/attendance/employee/{id}', [AttendanceController::class, 'employee'], ['auth', 'can:attendance.view']);
 $router->post('/attendance/employee/{id}', [AttendanceController::class, 'save'], ['auth', 'can:attendance.manage']);
 $router->post('/attendance/{id}/delete', [AttendanceController::class, 'deleteRecord'], ['auth', 'can:attendance.manage']);
+$router->post('/attendance/absence-query', [AttendanceController::class, 'raiseQuery'], ['auth']);
+$router->post('/attendance/absence-query/{id}/resolve', [AttendanceController::class, 'resolveQuery'], ['auth', 'can:attendance.manage']);
 $router->post('/attendance/import', [AttendanceController::class, 'import'], ['auth', 'can:attendance.manage']);
 
 // Payroll
@@ -58,6 +60,7 @@ $router->post('/payroll', [PayrollController::class, 'generate'], ['auth', 'can:
 $router->get('/payslips', [PayrollController::class, 'mine'], ['auth']);
 $router->get('/payroll/{id}', [PayrollController::class, 'show'], ['auth', 'can:payroll.manage']);
 $router->post('/payroll/{id}/approve', [PayrollController::class, 'approve'], ['auth', 'can:payroll.manage']);
+$router->post('/payroll/{id}/absence-notice', [PayrollController::class, 'absenceNotice'], ['auth', 'can:payroll.manage']);
 $router->post('/payroll/{id}/lock', [PayrollController::class, 'lock'], ['auth', 'can:payroll.manage']);
 $router->get('/payroll/{id}/bank', [PayrollController::class, 'bankFile'], ['auth', 'can:payroll.manage']);
 $router->get('/payroll/{id}/payslip/{emp}', [PayrollController::class, 'payslip'], ['auth']);

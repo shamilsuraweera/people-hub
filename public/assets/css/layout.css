@@ -201,3 +201,8 @@ body.guest { display: grid; place-items: center; padding: 1rem; }
 .login-card .btn-primary { width: 100%; }
 .panel.empty { padding: 2.5rem 1rem; }
 td .btn-sm + .btn-sm { margin-left: 0.25rem; }
+
+.absence-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.625rem 0; border-top: 1px solid var(--cx-border); }
+.absence-row:first-of-type { border-top: 0; }
+.absence-row .inline-form { flex: 1 1 22rem; justify-content: flex-end; }
+.absence-row .inline-form input { max-width: 20rem; }

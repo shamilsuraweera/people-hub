@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{Audit, Auth, Controller, DB, Validator};
-use App\Services\AttendanceService;
+use App\Services\{AbsenceService, AttendanceService};
 
 final class AttendanceController extends Controller
 {
@@ -16,7 +16,30 @@ final class AttendanceController extends Controller
         $today = $emp ? DB::one('SELECT * FROM attendance WHERE employee_id=? AND work_date=CURDATE()', [$emp]) : null;
         $team = can('attendance.view') ? AttendanceService::monthSummary($period) : [];
         $absent = $team ? AttendanceService::absentDays($period) : [];
-        $this->view('attendance/index', ['mine' => $mine, 'today' => $today, 'team' => $team, 'absent' => $absent, 'period' => $period, 'hasEmp' => (bool) $emp]);
+        $empId = $emp ? (int) $emp : 0;
+        $this->view('attendance/index', [
+            'myAbsent' => $empId ? AbsenceService::datesFor($empId, $period) : [],
+            'myQueries' => $empId ? AbsenceService::queriesFor($empId, $period) : [],
+            'periodLocked' => \App\Services\PayrollService::periodLocked($period),
+            'openQueries' => can('attendance.manage') ? AbsenceService::openQueries($period) : [],
+            'mine' => $mine, 'today' => $today, 'team' => $team, 'absent' => $absent, 'period' => $period, 'hasEmp' => (bool) $emp]);
+    }
+
+    public function raiseQuery(): void
+    {
+        $emp = Auth::user()['employee_id'] ?? $this->abort(403, 'Your account is not linked to an employee record.');
+        $date = (string) ($_POST['work_date'] ?? '');
+        $err = Validator::isDate($date) ? AbsenceService::raise((int) $emp, $date, (string) ($_POST['note'] ?? '')) : 'Invalid date.';
+        flash($err ? 'error' : 'success', $err ?? 'Your query was sent to HR.');
+        $this->redirect('/attendance?period=' . (Validator::isDate($date) ? substr($date, 0, 7) : date('Y-m')));
+    }
+
+    public function resolveQuery(string $id): void
+    {
+        $err = AbsenceService::resolve((int) $id, (int) Auth::id(), (string) ($_POST['resolution'] ?? ''));
+        flash($err ? 'error' : 'success', $err ?? 'Query resolved.');
+        $period = (string) ($_POST['period'] ?? '');
+        $this->redirect('/attendance' . (preg_match('/^\d{4}-\d{2}$/', $period) ? '?period=' . $period : ''));
     }
 
     public function clock(): void

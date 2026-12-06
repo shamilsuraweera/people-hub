@@ -1,0 +1,13 @@
+{
+  "name": "people-hub-ui-tooling",
+  "private": true,
+  "description": "Dev-time tooling only. Generates committed assets (icon sprite, fonts). The app itself needs no Node.",
+  "scripts": {
+    "build:icons": "node bin/build-icons.mjs",
+    "build:fonts": "node bin/build-fonts.mjs"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "^1.1.0",
+    "@fontsource-variable/manrope": "^5.0.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_comment": "The only place icon names are chosen. Fluent UI System Icons, 20px. Each name gets an outline (i-NAME) and a filled (i-NAME-filled) symbol. Run: npm run build:icons",
+  "icons": [
+    "home", "people", "person", "person_add", "person_lock", "people_team", "building", "briefcase", "contact_card",
+    "clipboard_task", "task_list_square_ltr", "beach", "calendar_ltr", "calendar_star", "calendar_clock", "clock", "person_clock",
+    "money", "wallet", "receipt", "data_bar_vertical", "data_pie", "data_line", "history", "key", "lock_closed",
+    "alert", "search", "filter", "add", "delete", "edit", "checkmark", "checkmark_circle", "dismiss", "info", "warning", "error_circle",
+    "chevron_down", "chevron_right", "chevron_left", "arrow_right", "arrow_sync", "arrow_download", "arrow_upload", "sign_out",
+    "weather_moon", "weather_sunny", "desktop", "navigation", "panel_left_contract", "panel_left_expand", "more_horizontal",
+    "eye", "mail", "document", "document_text", "document_pdf", "text_bullet_list_square"
+  ]
+}

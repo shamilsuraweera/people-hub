@@ -6,3 +6,4 @@
 !/storage/**/.gitkeep
 .phpunit.cache/
 .phpunit.result.cache
+/node_modules/

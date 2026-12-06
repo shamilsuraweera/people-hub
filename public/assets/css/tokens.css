@@ -1,0 +1,202 @@
+/* ==========================================================================
+   PeopleHub design tokens ("Cortex" design language)
+   Everything is a CSS variable; a re-theme means changing variables, never components.
+   Colours are light-dark() pairs: Chrome 123+, Safari 17.5+, Firefox 120+.
+   tests/Unit/ContrastTest.php reads this file and fails if a change breaks WCAG AA (4.5:1).
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('../fonts/manrope-latin-ext.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('../fonts/manrope-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* --- Slate palette (default) ------------------------------------------ */
+  --cx-bg:        light-dark(#ffffff, #1b2130);
+  --cx-surface:   light-dark(#f3f5f9, #232a3b);
+  --cx-surface-2: light-dark(#e6ebf3, #2d364b);
+  --cx-border:    light-dark(#ccd4e2, #3d4864);
+  --cx-fg:        light-dark(#0b1220, #eef2f9);
+  --cx-muted:     light-dark(#475569, #b7c1d6);
+  --cx-brand:     light-dark(#2456c4, #78b0f7);
+  --cx-brand-fg:  light-dark(#ffffff, #0b1220);
+  --cx-danger:    light-dark(#c92323, #f87d7d);
+  --cx-success:   light-dark(#107836, #4ade80);
+  --cx-warning:   light-dark(#8a5300, #fbbf24);
+
+  /* Page canvas: a little off the card colour so cards lift off it */
+  --cx-canvas: light-dark(
+    color-mix(in oklab, var(--cx-surface-2) 88%, var(--cx-border)),
+    color-mix(in oklab, var(--cx-bg) 70%, black)
+  );
+  /* "Ink": the colour pulled 20% toward fg, for text on tinted backgrounds (pills, soft buttons, banners).
+     The spec colours sit just under 4.5:1 on a tint over --cx-surface; ink keeps AA without touching the tokens. */
+  --cx-brand-ink:   color-mix(in oklab, var(--cx-brand) 80%, var(--cx-fg));
+  --cx-danger-ink:  color-mix(in oklab, var(--cx-danger) 80%, var(--cx-fg));
+  --cx-success-ink: color-mix(in oklab, var(--cx-success) 80%, var(--cx-fg));
+  --cx-warning-ink: color-mix(in oklab, var(--cx-warning) 80%, var(--cx-fg));
+  --cx-danger-bg: color-mix(in oklab, var(--cx-danger) 9%, transparent);
+  --cx-success-bg: color-mix(in oklab, var(--cx-success) 10%, transparent);
+  --cx-warning-bg: color-mix(in oklab, var(--cx-warning) 12%, transparent);
+
+  /* --- Module hues: small icons and card tints only, never body text ----- */
+  --cx-hue-people:     light-dark(#c71940, #fb798d); /* rose   */
+  --cx-hue-leave:      light-dark(#0d746b, #2dd4bf); /* teal   */
+  --cx-hue-attendance: light-dark(#9b5506, #fbbf24); /* amber  */
+  --cx-hue-payroll:    light-dark(#b2440c, #fb923c); /* orange */
+  --cx-hue-reports:    light-dark(#7c3aed, #ad91fa); /* violet */
+  --cx-hue-admin:      var(--cx-brand);              /* brand  */
+
+  /* --- Chart series 1-6 -------------------------------------------------- */
+  --cx-chart-1: light-dark(#2a78d6, #3987e5);
+  --cx-chart-2: light-dark(#1baf7a, #199e70);
+  --cx-chart-3: light-dark(#eda100, #c98500);
+  --cx-chart-4: light-dark(#008300, #008300);
+  --cx-chart-5: light-dark(#4a3aa7, #9085e9);
+  --cx-chart-6: light-dark(#e34948, #e66767);
+
+  /* --- Typography -------------------------------------------------------- */
+  --cx-font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --cx-font-display: 'Manrope Variable', var(--cx-font-sans);
+
+  /* --- Shape ------------------------------------------------------------- */
+  --cx-round: 0.625rem;
+  --cx-r-sm: calc(var(--cx-round) * 0.5);
+  --cx-r-md: calc(var(--cx-round) * 0.75);
+  --cx-r-lg: var(--cx-round);
+  --cx-r-xl: calc(var(--cx-round) * 1.5);
+  --cx-r-2xl: calc(var(--cx-round) * 2);
+
+  /* --- Density ----------------------------------------------------------- */
+  --cx-control-h: 2.5rem;
+  --cx-control-h-sm: 2rem;
+  --cx-row-py: 0.75rem;
+
+  /* --- Motion ------------------------------------------------------------ */
+  --cx-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cx-spring: cubic-bezier(0.34, 1.35, 0.5, 1);
+  --cx-dur: 150ms;
+
+  /* --- Shadows and focus ------------------------------------------------- */
+  --cx-shadow-1: 0 1px 2px light-dark(rgb(11 18 32 / 0.08), rgb(0 0 0 / 0.35));
+  --cx-shadow-2: 0 8px 24px -8px light-dark(rgb(11 18 32 / 0.18), rgb(0 0 0 / 0.55));
+  --cx-ring: 0 0 0 4px color-mix(in oklab, var(--cx-brand) 22%, transparent);
+
+  /* --- Layout ------------------------------------------------------------ */
+  --cx-sidebar-w: 15rem;
+  --cx-sidebar-w-collapsed: 4rem;
+}
+
+/* --- Forced scheme: "System" simply removes the attribute ----------------- */
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark']  { color-scheme: dark; }
+
+/* --- Accent choices replace --cx-brand (light / dark) --------------------- */
+:root[data-accent='indigo'] { --cx-brand: light-dark(#4f46e5, #9098f8); }
+:root[data-accent='violet'] { --cx-brand: light-dark(#7c3aed, #ad91fa); }
+:root[data-accent='teal']   { --cx-brand: light-dark(#0d746b, #2dd4bf); }
+:root[data-accent='green']  { --cx-brand: light-dark(#107836, #4ade80); }
+:root[data-accent='orange'] { --cx-brand: light-dark(#b2440c, #fb923c); }
+:root[data-accent='amber']  { --cx-brand: light-dark(#9b5506, #fbbf24); }
+:root[data-accent='rose']   { --cx-brand: light-dark(#c71940, #fb798d); }
+
+/* --- Density and corners (pass 2 exposes these in an Appearance screen) --- */
+:root[data-density='compact'] { --cx-control-h: 2rem; --cx-control-h-sm: 1.75rem; --cx-row-py: 0.375rem; }
+:root[data-corners='sharp'] { --cx-round: 0.125rem; }
+:root[data-corners='soft']  { --cx-round: 0.875rem; }
+:root[data-text='small'] { font-size: 15px; }
+:root[data-text='large'] { font-size: 18px; }
+
+/* --- Cards ---------------------------------------------------------------- */
+.cx-card {
+  border: 1px solid light-dark(rgb(255 255 255 / 0.95), color-mix(in oklab, var(--cx-border) 55%, transparent));
+  border-radius: var(--cx-r-2xl);
+  background: linear-gradient(to bottom, var(--cx-bg), color-mix(in oklab, var(--cx-surface) 45%, var(--cx-bg)));
+  box-shadow:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.06)),
+    0 1px 2px light-dark(rgb(11 18 32 / 0.07), rgb(0 0 0 / 0.4)),
+    0 14px 34px -18px light-dark(rgb(11 18 32 / 0.22), rgb(0 0 0 / 0.6));
+}
+
+/* Dashboard tile: a coloured top edge and a corner wash in the module hue */
+.cx-tint {
+  --cx-hue: var(--cx-brand);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--cx-hue) 14%, transparent), transparent 62%),
+    linear-gradient(to bottom, var(--cx-bg), color-mix(in oklab, var(--cx-surface) 45%, var(--cx-bg)));
+  box-shadow:
+    inset 0 3px 0 color-mix(in oklab, var(--cx-hue) 55%, transparent),
+    0 1px 2px light-dark(rgb(11 18 32 / 0.07), rgb(0 0 0 / 0.4)),
+    0 14px 34px -18px light-dark(rgb(11 18 32 / 0.22), rgb(0 0 0 / 0.6));
+  transition: box-shadow 220ms var(--cx-ease), transform 220ms var(--cx-ease);
+}
+.cx-tint:hover {
+  box-shadow:
+    inset 0 3px 0 var(--cx-hue),
+    0 1px 2px light-dark(rgb(11 18 32 / 0.07), rgb(0 0 0 / 0.4)),
+    0 16px 36px -14px color-mix(in oklab, var(--cx-hue) 45%, transparent);
+}
+
+/* Two soft radial pools of colour on the canvas, painted on <main> */
+.cx-glow {
+  background:
+    radial-gradient(60rem 38rem at 0% 0%, color-mix(in oklab, var(--cx-brand) 13%, transparent), transparent 70%),
+    radial-gradient(52rem 34rem at 100% 100%, color-mix(in oklab, var(--cx-hue-payroll) 7%, transparent), transparent 70%),
+    var(--cx-canvas);
+}
+
+/* --- Scrollbars ----------------------------------------------------------- */
+html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--cx-fg) 30%, transparent) transparent; }
+html:has(dialog[open]) { overflow: hidden; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--cx-fg) 22%, transparent);
+  border: 4px solid transparent; background-clip: content-box; border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--cx-brand); background-clip: content-box; }
+.cx-no-scrollbar { scrollbar-width: none; }
+.cx-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* --- Animations ----------------------------------------------------------- */
+@keyframes cx-fade      { from { opacity: 0 } to { opacity: 1 } }
+@keyframes cx-slide-in  { from { opacity: 0; transform: translateX(32px) } to { opacity: 1; transform: none } }
+@keyframes cx-pop-in    { from { opacity: 0; transform: translateY(6px) scale(0.97) } to { opacity: 1; transform: none } }
+@keyframes cx-pop-menu  { from { opacity: 0; transform: scale(0.94) } to { opacity: 1; transform: none } }
+@keyframes cx-grow-x    { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes cx-grow-y    { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+@keyframes cx-reveal    { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes cx-turn-in   { from { opacity: 0; transform: rotate(-120deg) scale(0.85) } to { opacity: 1; transform: none } }
+@keyframes cx-icon-pop  { 0% { transform: scale(0.7) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
+@keyframes cx-bell-ring { 0%,100% { transform: rotate(0) } 15% { transform: rotate(16deg) } 30% { transform: rotate(-13deg) } 45% { transform: rotate(9deg) } 60% { transform: rotate(-6deg) } 75% { transform: rotate(3deg) } }
+@keyframes cx-badge-pop { 0% { transform: scale(0) } 60% { transform: scale(1.35) } 100% { transform: scale(1) } }
+@keyframes cx-badge-ping{ from { opacity: 0.6; transform: scale(1) } to { opacity: 0; transform: scale(2.4) } }
+@keyframes cx-note-in   { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes cx-row-in    { from { opacity: 0 } to { opacity: 1 } } /* opacity only: moving rows add scroll height and flicker scrollbars */
+@keyframes cx-toast-in  { from { opacity: 0; transform: translateY(10px) scale(0.98) } to { opacity: 1; transform: none } }
+/* "backwards", never "both": a lingering transform would break position:fixed popovers inside a dialog */
+.cx-fade    { animation: cx-fade 200ms var(--cx-ease) backwards; }
+.cx-pop-in  { animation: cx-pop-in 200ms var(--cx-ease) backwards; }
+.cx-pop     { animation: cx-pop-menu 140ms var(--cx-ease) backwards; transform-origin: top right; }
+.cx-enter   { animation: cx-row-in 220ms var(--cx-ease) backwards; }
+.cx-icon-pop{ animation: cx-icon-pop 380ms var(--cx-spring); }
+
+/* --- Reduced motion: honour the OS setting and the in-app Motion setting --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion='reduce'] *, :root[data-motion='reduce'] *::before, :root[data-motion='reduce'] *::after {
+  animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
+}

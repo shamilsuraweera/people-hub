@@ -8,6 +8,7 @@
   <td><?= status_pill($u['is_active'] ? 'active' : 'disabled') ?><?= $u['must_change_password'] ? ' <small class="muted">must change pw</small>' : '' ?> <?= $u['mfa_enabled_at'] ? '<span class="pill pill-success">MFA</span>' : '<span class="pill pill-plain">No MFA</span>' ?></td>
   <td class="row-actions"><a class="btn" href="/users/<?= (int) $u['id'] ?>/edit">Edit</a>
     <form method="post" action="/users/<?= (int) $u['id'] ?>/reset-password" data-confirm="Reset this user's password and revoke their API tokens?" data-danger><?= csrf_field() ?><button class="btn">Reset password</button></form>
+    <form method="post" action="/users/<?= (int) $u['id'] ?>/revoke-sessions" data-confirm="Sign this user out of every device?" data-danger><?= csrf_field() ?><button class="btn">Sign out everywhere</button></form>
     <?php if ($u['mfa_enabled_at'] && (int) $u['id'] !== (int) $me): ?><form method="post" action="/users/<?= (int) $u['id'] ?>/reset-mfa" data-confirm="Reset this user's two-factor authentication? Use this after a lost phone." data-danger><?= csrf_field() ?><button class="btn">Reset MFA</button></form><?php endif; ?></td></tr>
 <?php endforeach; ?></tbody></table></div></div>
 <h2>Roles &amp; permissions</h2>

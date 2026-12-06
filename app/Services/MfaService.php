@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\{Audit, Auth, Crypto, DB, Env, Totp};
+use App\Core\{Audit, Auth, Crypto, DB, Env, SessionRegistry, Totp};
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -207,6 +207,7 @@ final class MfaService
         }
         self::clear($targetId);
         DB::run('DELETE FROM login_attempts WHERE email=?', [self::key($targetId)]);
+        SessionRegistry::revokeAll($targetId);
         Audit::log('mfa_reset', 'user', $targetId, ['by' => $actorId]);
         Mailer::toUser($targetId, 'Your two-factor authentication was reset', "An administrator reset two-factor authentication on your PeopleHub account (for example, after a lost phone). Set it up again under Account > Security. If you did not ask for this, tell your administrator.\n", true);
         return null;

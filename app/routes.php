@@ -99,11 +99,14 @@ $router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], [
 $router->get('/account/password', [AccountController::class, 'passwordForm'], ['auth']);
 $router->post('/account/password', [AccountController::class, 'changePassword'], ['auth']);
 $router->get('/account/security', [MfaController::class, 'security'], ['auth']);
+$router->post('/account/sessions/revoke-others', [MfaController::class, 'revokeOtherSessions'], ['auth']);
+$router->post('/account/sessions/{id}/revoke', [MfaController::class, 'revokeSession'], ['auth']);
 $router->post('/account/security/start', [MfaController::class, 'start'], ['auth']);
 $router->post('/account/security/cancel', [MfaController::class, 'cancel'], ['auth']);
 $router->post('/account/security/enable', [MfaController::class, 'enable'], ['auth']);
 $router->post('/account/security/disable', [MfaController::class, 'disable'], ['auth']);
 $router->post('/account/security/recovery', [MfaController::class, 'recovery'], ['auth']);
+$router->post('/users/{id}/revoke-sessions', [UserController::class, 'revokeSessions'], ['auth', 'can:users.manage']);
 $router->post('/users/{id}/reset-mfa', [UserController::class, 'resetMfa'], ['auth', 'can:users.manage']);
 $router->get('/account/appearance', [AccountController::class, 'appearance'], ['auth']);
 $router->post('/account/appearance', [AccountController::class, 'saveAppearance'], ['auth']);

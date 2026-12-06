@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{Auth, Controller, DB, Nav};
+use App\Core\{Auth, Controller, DB, Nav, SessionRegistry};
 use App\Services\{UserPrefsService, UserService};
 
 final class AccountController extends Controller
@@ -68,8 +68,9 @@ final class AccountController extends Controller
             flash('error', $err);
             $this->redirect('/account/password');
         }
-        session_regenerate_id(true);
-        flash('success', 'Password changed.');
+        SessionRegistry::regenerate();
+        $ended = SessionRegistry::revokeOthers((int) Auth::id(), SessionRegistry::currentId());
+        flash('success', $ended ? "Password changed. {$ended} other " . ($ended === 1 ? 'session was' : 'sessions were') . ' signed out.' : 'Password changed.');
         $this->redirect('/');
     }
 }

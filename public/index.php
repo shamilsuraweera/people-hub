@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Core\{ApiAuth, Auth, Controller, Csrf, Env, Router, Session};
+use App\Core\{ApiAuth, Auth, Controller, Csrf, Env, Router, Session, SessionRegistry};
 
 require __DIR__ . '/../app/bootstrap.php';
 
@@ -27,6 +27,11 @@ try {
         $_SESSION = []; // stateless: no session cookie (API: identity comes from the bearer token; /health: uptime probes)
     } else {
         Session::start();
+        // A browser whose session was revoked (password change, "sign out other devices", deactivation) is signed out here.
+        if (!empty($_SESSION['uid']) && !SessionRegistry::check((int) $_SESSION['uid'], SessionRegistry::currentId())) {
+            unset($_SESSION['uid']);
+            flash('error', 'You were signed out. Please sign in again.');
+        }
     }
     $router = new Router();
     require __DIR__ . '/../app/routes.php';

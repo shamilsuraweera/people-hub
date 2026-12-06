@@ -50,3 +50,20 @@
     <form method="post" action="/account/security/start"><?= csrf_field() ?><button class="btn btn-primary"><?= icon('person_lock') ?>Set up two-factor authentication</button></form>
   <?php endif; ?>
 </section>
+
+<section class="cx-card panel" aria-labelledby="sess-h">
+  <h2 id="sess-h"><?= icon('phone_laptop') ?> Where you're signed in</h2>
+  <p class="muted">Sign out any device you do not recognise. Changing your password signs out every other device automatically.</p>
+  <div class="cx-scroll-x"><table class="table"><thead><tr><th>Device</th><th>IP address</th><th>Signed in</th><th>Last active</th><th></th></tr></thead><tbody>
+  <?php foreach ($sessions as $s): ?>
+    <tr><td data-label="Device"><?= e($s['device']) ?><?= $s['current'] ? ' <span class="pill pill-success">This device</span>' : '' ?></td>
+      <td data-label="IP address"><?= e((string) $s['ip']) ?></td>
+      <td data-label="Signed in"><?= e($s['created_at']) ?></td>
+      <td data-label="Last active"><?= e($s['last_seen_at']) ?></td>
+      <td class="row-actions"><?php if (!$s['current']): ?><form method="post" action="/account/sessions/<?= (int) $s['id'] ?>/revoke"><?= csrf_field() ?><button class="btn btn-sm">Sign out</button></form><?php endif; ?></td></tr>
+  <?php endforeach; ?>
+  </tbody></table></div>
+  <?php if (count($sessions) > 1): ?>
+  <form method="post" action="/account/sessions/revoke-others" data-confirm="Sign out of all other devices?" data-danger><?= csrf_field() ?><button class="btn btn-danger">Sign out of all other devices</button></form>
+  <?php endif; ?>
+</section>

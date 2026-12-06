@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\{Audit, DB, PasswordPolicy, Validator};
+use App\Core\{Audit, DB, PasswordPolicy, SessionRegistry, Validator};
 
 final class UserService
 {
@@ -85,6 +85,9 @@ final class UserService
             if ($empId) {
                 DB::update('employees', ['user_id' => $id], 'id=?', [$empId]);
             }
+            if (!$active) {
+                SessionRegistry::revokeAll($id);
+            }
             Audit::log('update', 'user', $id, ['role_id' => (int) $d['role_id'], 'active' => $active, 'employee_id' => $empId ?: null]);
         });
         return [];
@@ -100,6 +103,7 @@ final class UserService
         DB::update('users', ['password_hash' => password_hash($pw, PASSWORD_ARGON2ID), 'must_change_password' => 1], 'id=?', [$id]);
         DB::run('DELETE FROM login_attempts WHERE email=(SELECT email FROM users WHERE id=?)', [$id]); // lift any lockout
         DB::run('DELETE FROM api_tokens WHERE user_id=?', [$id]); // old tokens are no longer trusted
+        SessionRegistry::revokeAll($id); // and nobody stays signed in on the old password
         Audit::log('reset_password', 'user', $id);
         return $pw;
     }
@@ -124,6 +128,7 @@ final class UserService
             'password_hash' => password_hash($new, PASSWORD_ARGON2ID), 'must_change_password' => 0, 'password_changed_at' => date('Y-m-d H:i:s'),
         ], 'id=?', [$id]);
         Audit::log('change_password', 'user', $id);
+        Mailer::toUser($id, 'Your PeopleHub password was changed', "Your password was just changed and your other signed-in devices were signed out. If this was not you, contact your administrator immediately.\n", true);
         return null;
     }
 

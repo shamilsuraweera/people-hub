@@ -95,6 +95,7 @@ final class Auth
         }
         unset($_SESSION['mfa_pending']);
         $_SESSION['uid'] = (int) $u['id'];
+        SessionRegistry::register((int) $u['id'], SessionRegistry::currentId());
         self::$user = self::$perms = null;
         DB::update('users', ['last_login_at' => date('Y-m-d H:i:s')], 'id=?', [$u['id']]);
         Audit::log('login', 'user', (int) $u['id']);
@@ -137,6 +138,7 @@ final class Auth
     {
         Audit::log('logout', 'user', self::id());
         self::$user = self::$perms = null;
+        SessionRegistry::forget(SessionRegistry::currentId());
         Session::destroy();
     }
 

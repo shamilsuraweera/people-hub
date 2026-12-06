@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\{Audit, DB, PasswordPolicy};
+use App\Core\{Audit, DB, PasswordPolicy, SessionRegistry};
 
 final class PasswordResetService
 {
@@ -76,6 +76,7 @@ final class PasswordResetService
             ], 'id=?', [$r['user_id']]);
             DB::run('UPDATE password_resets SET used_at=NOW() WHERE user_id=? AND used_at IS NULL', [$r['user_id']]); // every outstanding link dies
             DB::run('DELETE FROM api_tokens WHERE user_id=?', [$r['user_id']]);
+            SessionRegistry::revokeAll((int) $r['user_id']);
             DB::run('DELETE FROM login_attempts WHERE email=?', [$r['email']]); // lift any lockout
             Audit::log('reset_password_self', 'user', (int) $r['user_id']);
         });

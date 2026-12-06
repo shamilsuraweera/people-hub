@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{Auth, Controller, DB};
+use App\Core\{Auth, Controller, DB, SessionRegistry};
 use App\Services\UserService;
 
 final class UserController extends Controller
@@ -12,6 +12,15 @@ final class UserController extends Controller
     {
         $err = \App\Services\MfaService::adminReset((int) $id, (int) Auth::id());
         flash($err ? 'error' : 'success', $err ?? 'Two-factor authentication was reset. They can set it up again after signing in.');
+        $this->redirect('/users');
+    }
+
+    public function revokeSessions(string $id): void
+    {
+        $u = DB::one('SELECT id,name FROM users WHERE id=?', [(int) $id]) ?? $this->abort(404, 'User not found.');
+        $n = SessionRegistry::revokeAll((int) $id);
+        \App\Core\Audit::log('revoke_sessions', 'user', (int) $id, ['count' => $n, 'by' => Auth::id()]);
+        flash('success', $n ? "Signed {$u['name']} out of $n " . ($n === 1 ? 'session.' : 'sessions.') : "{$u['name']} has no active sessions.");
         $this->redirect('/users');
     }
 

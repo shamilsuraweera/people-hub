@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\{Auth, Controller, DB};
+use App\Core\{Auth, Controller, DB, SessionRegistry};
 use App\Services\MfaService;
 
 final class MfaController extends Controller
@@ -50,8 +50,23 @@ final class MfaController extends Controller
             'enabled' => $enabled, 'available' => MfaService::available(), 'secret' => $secret, 'qr' => $qr, 'codes' => $codes,
             'since' => DB::value('SELECT mfa_enabled_at FROM users WHERE id=?', [$u['id']]),
             'remaining' => $enabled ? MfaService::recoveryRemaining((int) $u['id']) : 0,
+            'sessions' => SessionRegistry::list((int) $u['id'], SessionRegistry::currentId()),
             'required' => MfaService::mustEnrol($u) || in_array($u['role'], MfaService::requiredRoles(), true),
         ]);
+    }
+
+    public function revokeSession(string $id): void
+    {
+        $ok = SessionRegistry::revoke((int) Auth::id(), (int) $id);
+        flash($ok ? 'success' : 'error', $ok ? 'That device was signed out.' : 'That session no longer exists.');
+        $this->redirect('/account/security');
+    }
+
+    public function revokeOtherSessions(): void
+    {
+        $n = SessionRegistry::revokeOthers((int) Auth::id(), SessionRegistry::currentId());
+        flash('success', $n ? "Signed out of $n other " . ($n === 1 ? 'device.' : 'devices.') : 'No other devices were signed in.');
+        $this->redirect('/account/security');
     }
 
     public function start(): void

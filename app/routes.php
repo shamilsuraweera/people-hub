@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController};
 
 /** @var App\Core\Router $router */
 
@@ -54,3 +54,12 @@ $router->post('/payroll/{id}/lock', [PayrollController::class, 'lock'], ['auth',
 $router->get('/payroll/{id}/bank', [PayrollController::class, 'bankFile'], ['auth', 'can:payroll.manage']);
 $router->get('/payroll/{id}/payslip/{emp}', [PayrollController::class, 'payslip'], ['auth']);
 $router->get('/payroll/{id}/payslip/{emp}/pdf', [PayrollController::class, 'payslipPdf'], ['auth']);
+
+// Onboarding
+$router->get('/onboarding', [OnboardingController::class, 'index'], ['auth']);
+$router->post('/onboarding/tasks/{id}/complete', [OnboardingController::class, 'complete'], ['auth']);
+$router->post('/onboarding/start/{id}', [OnboardingController::class, 'start'], ['auth', 'can:onboarding.manage']);
+
+// Reports
+$router->get('/reports', [ReportController::class, 'index'], ['auth', 'can:reports.view']);
+$router->get('/reports/{name}/export', [ReportController::class, 'export'], ['auth', 'can:reports.view']);

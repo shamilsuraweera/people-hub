@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\{Audit, Auth, Controller, DB, Validator};
 use App\Models\Employee;
-use App\Services\LeaveService;
+use App\Services\{LeaveService, OnboardingService};
 
 final class EmployeeController extends Controller
 {
@@ -80,6 +80,7 @@ final class EmployeeController extends Controller
         $id = DB::transaction(function () use ($data) {
             $id = DB::insert('employees', $data);
             LeaveService::initBalances($id, $data['hire_date']);
+            OnboardingService::start($id);
             return $id;
         });
         Audit::log('create', 'employee', $id, ['emp_no' => $data['emp_no']]);

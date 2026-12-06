@@ -7,7 +7,9 @@ $nav = [
     ['/employees', 'Employees', 'employees.view'],
     ['/leave/approvals', 'Leave approvals', 'leave.approve'],
     ['/attendance', 'Attendance', null],
+    ['/onboarding', 'Onboarding', null],
     ['/payroll', 'Payroll', 'payroll.manage'],
+    ['/reports', 'Reports', 'reports.view'],
 ];
 $unread = \App\Services\Notifier::unread((int) $u['id']);
 $f = flash();

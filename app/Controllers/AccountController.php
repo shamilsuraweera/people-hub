@@ -11,7 +11,14 @@ final class AccountController extends Controller
     public function passwordForm(): void
     {
         $must = (bool) DB::value('SELECT must_change_password FROM users WHERE id=?', [Auth::id()]);
-        $this->view('account/password', ['must' => $must]);
+        $this->view('account/password', ['must' => $must, 'notify' => (bool) DB::value('SELECT notify_email FROM users WHERE id=?', [Auth::id()])]);
+    }
+
+    public function emailPrefs(): void
+    {
+        DB::update('users', ['notify_email' => empty($_POST['notify_email']) ? 0 : 1], 'id=?', [Auth::id()]);
+        flash('success', 'Email preference saved.');
+        $this->redirect('/account/password');
     }
 
     public function changePassword(): void

@@ -58,6 +58,12 @@ A token-driven design system ("Cortex") in plain CSS and small vanilla-JS module
 
 Node is only needed to regenerate the icon sprite and fonts (`npm run build:icons`, `npm run build:fonts`); the outputs are committed.
 
+## Email and password reset
+
+- **Queue, not inline sends.** Every in-app notification (leave submitted/decided, reminders, "your payslip is available" when a run is approved) is also emailed, through a `mail_queue` table, so a slow mail server never slows a request. Messages retry up to 5 times, then show as `failed`. Users can opt out of notification emails under Account > Password; security emails are always sent.
+- **Transports.** `MAIL_TRANSPORT=log` (default) writes to `storage/logs/mail.log` and needs no server, which is ideal for demos. `MAIL_TRANSPORT=smtp` uses PHPMailer with `MAIL_HOST/PORT/ENCRYPTION/USER/PASS/FROM` from `.env`; schedule `php bin/send_mail.php` every minute (cron, or Windows Task Scheduler), or set `MAIL_SYNC=true` to send during the request.
+- **Forgot password** (`/forgot`): the same response whether or not the account exists; 3 requests per account per hour; the emailed link carries a 256-bit random token that is stored only as a SHA-256 hash, works once, expires in 60 minutes, and dies if another reset succeeds. A successful reset applies the password policy, revokes API tokens, lifts any login lockout, and sends a "your password was changed" notice. Links are built from `APP_URL`, never from the request's Host header.
+
 ## Layout
 
 ```

@@ -4,6 +4,7 @@
   <label>Email<input type="email" name="email" required autofocus autocomplete="username"></label>
   <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
   <button class="btn btn-primary" type="submit">Sign in</button>
+  <p class="text-center"><a href="/forgot">Forgot your password?</a></p>
 </form>
 <details class="demo">
   <summary>Demo accounts</summary>

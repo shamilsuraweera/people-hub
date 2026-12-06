@@ -147,6 +147,9 @@ final class PayrollService
         }
         DB::update('payroll_runs', ['status' => 'approved', 'approved_by' => $userId], 'id=?', [$runId]);
         Audit::log('approve', 'payroll_run', $runId);
+        foreach (DB::all('SELECT e.user_id FROM payslips p JOIN employees e ON e.id=p.employee_id WHERE p.run_id=? AND e.user_id IS NOT NULL', [$runId]) as $r) {
+            Notifier::user((int) $r['user_id'], 'Your payslip for ' . $run['period'] . ' is now available.', '/payslips');
+        }
         return null;
     }
 

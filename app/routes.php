@@ -7,6 +7,10 @@ use App\Controllers\{AuthController, DashboardController, EmployeeController, Le
 
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
+$router->get('/forgot', [AuthController::class, 'showForgot']);
+$router->post('/forgot', [AuthController::class, 'forgot']);
+$router->get('/reset/{token}', [AuthController::class, 'showReset']);
+$router->post('/reset/{token}', [AuthController::class, 'reset']);
 $router->post('/logout', [AuthController::class, 'logout'], ['auth']);
 
 $router->get('/', [DashboardController::class, 'index'], ['auth']);
@@ -88,6 +92,7 @@ $router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], [
 // Account
 $router->get('/account/password', [AccountController::class, 'passwordForm'], ['auth']);
 $router->post('/account/password', [AccountController::class, 'changePassword'], ['auth']);
+$router->post('/account/email', [AccountController::class, 'emailPrefs'], ['auth']);
 
 // User administration
 $router->get('/users', [UserController::class, 'index'], ['auth', 'can:users.manage']);

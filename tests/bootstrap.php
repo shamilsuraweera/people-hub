@@ -22,3 +22,8 @@ sort($files);
 foreach ($files as $f) {
     $pdo->exec(file_get_contents($f));
 }
+
+// Tests never write mail.log or touch SMTP; individual tests install a recording transport when they assert on mail.
+App\Services\Mailer::setTransport(new class implements App\Mail\MailTransport {
+    public function send(array $msg): void {}
+});

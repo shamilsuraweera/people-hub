@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{Auth, Controller, Validator};
+use App\Services\PasswordResetService;
 
 final class AuthController extends Controller
 {
@@ -29,6 +30,37 @@ final class AuthController extends Controller
             $this->redirect('/login');
         }
         $this->redirect('/');
+    }
+
+    public function showForgot(): void
+    {
+        $this->view('auth/forgot', ['sent' => false], 'layout/guest');
+    }
+
+    public function forgot(): void
+    {
+        $email = (string) ($_POST['email'] ?? '');
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            PasswordResetService::request($email, $_SERVER['REMOTE_ADDR'] ?? '');
+        }
+        // Same answer whether or not the account exists.
+        $this->view('auth/forgot', ['sent' => true], 'layout/guest');
+    }
+
+    public function showReset(string $token): void
+    {
+        $this->view('auth/reset', ['token' => $token, 'valid' => PasswordResetService::valid($token)], 'layout/guest');
+    }
+
+    public function reset(string $token): void
+    {
+        $err = PasswordResetService::reset($token, (string) ($_POST['new'] ?? ''), (string) ($_POST['confirm'] ?? ''));
+        if ($err) {
+            flash('error', $err);
+            $this->redirect(PasswordResetService::valid($token) ? '/reset/' . $token : '/forgot');
+        }
+        flash('success', 'Password changed. Sign in with your new password.');
+        $this->redirect('/login');
     }
 
     public function logout(): void

@@ -8,3 +8,9 @@
   <small class="muted">At least 10 characters with a letter and a number; must not contain your email name.</small>
   <div><button class="btn btn-primary">Change password</button></div>
 </form>
+<form method="post" action="/account/email" class="cx-card panel stack"><?= csrf_field() ?>
+  <h2>Email notifications</h2>
+  <label class="check"><input type="checkbox" name="notify_email" value="1" <?= $notify ? 'checked' : '' ?>><span>Email me when something needs my attention (leave decisions, payslips, reminders)</span></label>
+  <small class="muted">Password reset and security emails are always sent.</small>
+  <div><button class="btn">Save preference</button></div>
+</form>

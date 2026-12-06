@@ -9,7 +9,11 @@ final class Notifier
 {
     public static function user(int $userId, string $message, ?string $link = null): void
     {
-        DB::insert('notifications', ['user_id' => $userId, 'message' => mb_substr($message, 0, 255), 'link' => $link]);
+        $message = mb_substr($message, 0, 255);
+        DB::insert('notifications', ['user_id' => $userId, 'message' => $message, 'link' => $link]);
+        // Every in-app notification is also emailed (unless the user opted out in Account settings).
+        Mailer::toUser($userId, 'PeopleHub: ' . mb_substr($message, 0, 80),
+            $message . ($link ? "\n\nOpen: " . Mailer::url($link) : '') . "\n\nYou can turn these emails off under Account > Password.\n");
     }
 
     /** Notify every active user holding a permission. */

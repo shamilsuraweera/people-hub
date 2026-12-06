@@ -1,6 +1,6 @@
 # PeopleHub
 
-A compact in-house **HRMS** built with plain PHP 8 and MariaDB: employees, onboarding, attendance, leave workflow, Sri Lankan payroll (EPF / ETF / APIT), reporting, and a REST API. No framework on purpose, so the fundamentals (routing, PDO, sessions, CSRF, RBAC) are all visible in ~2,000 lines.
+A compact in-house **HRMS** built with plain PHP 8 and MariaDB: employees, onboarding, attendance, leave workflow, Sri Lankan payroll (EPF / ETF / APIT), reporting, and a REST API. No framework on purpose, so the fundamentals (routing, PDO, sessions, CSRF, RBAC) are all visible in about 3,000 lines of PHP.
 
 ## Features
 

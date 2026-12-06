@@ -23,7 +23,7 @@ final class HealthTest extends DbTestCase
     {
         array_map('unlink', glob($this->dir . '/*') ?: []);
         @rmdir($this->dir);
-        unset($_ENV['APP_ENV'], $_ENV['APP_DEBUG'], $_ENV['APP_URL'], $_ENV['MAIL_TRANSPORT']);
+        unset($_ENV['MFA_REQUIRED_ROLES'], $_ENV['APP_ENV'], $_ENV['APP_DEBUG'], $_ENV['APP_URL'], $_ENV['MAIL_TRANSPORT']);
         $this->dbPass === null ? null : $_ENV['DB_PASS'] = $this->dbPass;
         parent::tearDown();
     }
@@ -81,6 +81,7 @@ final class HealthTest extends DbTestCase
         $_ENV['APP_URL'] = 'https://hr.example.com';
         $this->dbPass = $_ENV['DB_PASS'] ?? null;
         $_ENV['DB_PASS'] = 'a-strong-production-secret';
+        $_ENV['MFA_REQUIRED_ROLES'] = 'admin,hr';
         $this->assertSame('ok', HealthService::config()['status']);
     }
 

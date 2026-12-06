@@ -10,6 +10,7 @@ date_default_timezone_set('Asia/Colombo');
 // Point the app at the isolated test database and rebuild its schema once per run.
 $_ENV['DB_NAME'] = Env::get('DB_NAME_TEST', 'peoplehub_test');
 DB::setPdo(null);
+$_ENV['APP_KEY'] = base64_encode(str_repeat('k', 32)); // fixed test key for secretbox
 
 $pdo = DB::pdo();
 $pdo->exec('SET FOREIGN_KEY_CHECKS=0');

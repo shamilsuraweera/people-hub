@@ -117,6 +117,12 @@ final class HealthService
                 $issues[] = 'DB_PASS is the development default';
             }
         }
+        if (!\App\Core\Crypto::available()) {
+            $issues[] = 'APP_KEY is not set, so two-factor authentication cannot be used (run php bin/make-key.php)';
+        }
+        if ($env === 'production' && !\App\Services\MfaService::requiredRoles()) {
+            $issues[] = 'MFA_REQUIRED_ROLES is empty: consider requiring two-factor for admin and hr';
+        }
         return $issues
             ? self::row('Configuration', 'warn', implode('; ', $issues) . '.')
             : self::row('Configuration', 'ok', "APP_ENV=$env.");

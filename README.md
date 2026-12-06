@@ -43,7 +43,7 @@ A nice walkthrough: sign in as **employee** → request leave → sign in as **m
 ## Tests
 
 ```bash
-composer test        # PHPUnit: 145 tests against the separate DB_NAME_TEST database
+composer test        # PHPUnit: 169 tests against the separate DB_NAME_TEST database
 ```
 Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) document upload validation, manual attendance corrections and absence counting, and the holiday calendar.
 
@@ -62,6 +62,12 @@ A token-driven design system ("Cortex") in plain CSS and small vanilla-JS module
 | ![Drawers](docs/screenshots/drawers.png) | ![Phone](docs/screenshots/employees-mobile-dark.png) |
 
 Node is only needed to regenerate the icon sprite and fonts (`npm run build:icons`, `npm run build:fonts`); the outputs are committed.
+
+## Two-factor authentication
+
+Authenticator-app (TOTP) MFA, no third-party service: enrol under **Account > Security** by scanning a QR code and confirming a code, then keep the ten single-use recovery codes shown once. Sign-in becomes password then code; the password alone never creates a session. Secrets are encrypted at rest (`APP_KEY`, create one with `php bin/make-key.php`), used codes cannot be replayed, wrong codes are rate-limited, and roles listed in `MFA_REQUIRED_ROLES` (for example `admin,hr`) must enrol before using anything else. An administrator can reset a lost device from **Users**. Details and limits are in [docs/SECURITY.md](docs/SECURITY.md).
+
+![MFA setup](docs/screenshots/mfa-setup.png)
 
 ## Email and password reset
 

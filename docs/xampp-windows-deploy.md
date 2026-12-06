@@ -23,6 +23,8 @@ Copy `.env.example` to `.env` and set, at minimum:
 | `APP_URL` | the public address, e.g. `https://hr.example.com` (used in emailed links, never taken from the request) |
 | `DB_*` | the database above |
 | `MAIL_TRANSPORT` | `smtp`, plus `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION`, `MAIL_USER`, `MAIL_PASS`, `MAIL_FROM` |
+| `APP_KEY` | create with `php bin\make-key.php`; encrypts authenticator secrets. **Back it up** with your other secrets: if it is lost, MFA users cannot sign in until an admin resets their MFA |
+| `MFA_REQUIRED_ROLES` | `admin,hr` (roles that must use two-factor; they are sent to Account > Security until it is set up) |
 | `BACKUP_COPY_TO` | a second disk or network share for off-box backup copies |
 
 Then `php bin\migrate.php`. Run `php bin\seed.php` **only for a demo**; in production create the first admin yourself and never keep the demo accounts (all share `Password@123`).
@@ -103,6 +105,7 @@ Run once from an **elevated** PowerShell: `.\bin\install-tasks.ps1` (add `-Php D
 
 ## 9. Go-live checklist
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, real `APP_URL`, strong DB password; System status shows no configuration warnings
+- [ ] `APP_KEY` set and backed up; `MFA_REQUIRED_ROLES=admin,hr`; each admin has enrolled and saved their recovery codes
 - [ ] Demo data not loaded; real admin created and its temporary password changed
 - [ ] `MAIL_TRANSPORT=smtp` and a test password-reset email received
 - [ ] Scheduled tasks registered; a backup exists in `storage\backups` and in `BACKUP_COPY_TO`; restore drill done once

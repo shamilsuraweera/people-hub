@@ -8,10 +8,17 @@ use App\Services\UserService;
 
 final class UserController extends Controller
 {
+    public function resetMfa(string $id): void
+    {
+        $err = \App\Services\MfaService::adminReset((int) $id, (int) Auth::id());
+        flash($err ? 'error' : 'success', $err ?? 'Two-factor authentication was reset. They can set it up again after signing in.');
+        $this->redirect('/users');
+    }
+
     public function index(): void
     {
         $users = DB::all(
-            "SELECT u.id,u.name,u.email,u.is_active,u.last_login_at,u.must_change_password,r.label AS role,
+            "SELECT u.id,u.name,u.email,u.is_active,u.last_login_at,u.must_change_password,u.mfa_enabled_at,r.label AS role,
                     CONCAT(e.first_name,' ',e.last_name,' (',e.emp_no,')') AS employee
              FROM users u JOIN roles r ON r.id=u.role_id LEFT JOIN employees e ON e.user_id=u.id ORDER BY u.id"
         );

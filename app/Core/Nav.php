@@ -47,6 +47,7 @@ final class Nav
             ]],
             ['title' => 'Account', 'about' => 'Your own settings.', 'items' => [
                 self::item('/account/password', 'Password', 'lock_closed', desc: 'Change your password and email preference.'),
+                self::item('/account/security', 'Security', 'person_lock', desc: 'Two-factor authentication and recovery codes.'),
                 self::item('/account/appearance', 'Appearance', 'color', desc: 'Theme, palette, font, density and more.'),
                 self::item('/tokens', 'API tokens', 'key', desc: 'Keys for scripts that use the REST API.'),
             ]],

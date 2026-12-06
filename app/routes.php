@@ -1,13 +1,15 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController, HolidayController, HealthController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController, HolidayController, HealthController, MfaController};
 
 /** @var App\Core\Router $router */
 
 $router->get('/health', [HealthController::class, 'probe']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
+$router->get('/login/mfa', [MfaController::class, 'showLogin']);
+$router->post('/login/mfa', [MfaController::class, 'login']);
 $router->get('/forgot', [AuthController::class, 'showForgot']);
 $router->post('/forgot', [AuthController::class, 'forgot']);
 $router->get('/reset/{token}', [AuthController::class, 'showReset']);
@@ -96,6 +98,13 @@ $router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], [
 // Account
 $router->get('/account/password', [AccountController::class, 'passwordForm'], ['auth']);
 $router->post('/account/password', [AccountController::class, 'changePassword'], ['auth']);
+$router->get('/account/security', [MfaController::class, 'security'], ['auth']);
+$router->post('/account/security/start', [MfaController::class, 'start'], ['auth']);
+$router->post('/account/security/cancel', [MfaController::class, 'cancel'], ['auth']);
+$router->post('/account/security/enable', [MfaController::class, 'enable'], ['auth']);
+$router->post('/account/security/disable', [MfaController::class, 'disable'], ['auth']);
+$router->post('/account/security/recovery', [MfaController::class, 'recovery'], ['auth']);
+$router->post('/users/{id}/reset-mfa', [UserController::class, 'resetMfa'], ['auth', 'can:users.manage']);
 $router->get('/account/appearance', [AccountController::class, 'appearance'], ['auth']);
 $router->post('/account/appearance', [AccountController::class, 'saveAppearance'], ['auth']);
 $router->post('/account/pins', [AccountController::class, 'togglePin'], ['auth']);

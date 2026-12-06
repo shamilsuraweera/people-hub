@@ -66,6 +66,18 @@ try {
         }
     }
 
+    // Policy: roles listed in MFA_REQUIRED_ROLES must set up two-factor before using anything else.
+    if (($u = Auth::user()) && App\Services\MfaService::mustEnrol($u)) {
+        $p = parse_url($uri, PHP_URL_PATH);
+        if ($isApi) {
+            $errors->show(403, 'Two-factor authentication is required for your role. Set it up in the web app first.');
+        }
+        if (!str_starts_with((string) $p, '/account/security') && $p !== '/logout') {
+            header('Location: /account/security');
+            exit;
+        }
+    }
+
     if ($method === 'POST' && !$isApi && !Csrf::valid($_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
         $errors->show(419, 'Your session expired or the form was tampered with. Go back, refresh and try again.');
     }

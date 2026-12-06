@@ -72,17 +72,65 @@ final class Auth
         if (!$ok) {
             return 'Invalid email or password.';
         }
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_regenerate_id(true);
-        }
-        $_SESSION['uid'] = (int) $u['id'];
-        self::$user = self::$perms = null;
         if (password_needs_rehash($u['password_hash'], PASSWORD_ARGON2ID)) {
             DB::update('users', ['password_hash' => password_hash($password, PASSWORD_ARGON2ID)], 'id=?', [$u['id']]);
         }
+        if ($u['mfa_enabled_at'] !== null) {
+            // Right password, but a second factor is still owed: remember who, for a few minutes, and sign nobody in yet.
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);
+            }
+            unset($_SESSION['uid']);
+            $_SESSION['mfa_pending'] = ['uid' => (int) $u['id'], 'at' => time()];
+            return null;
+        }
+        self::finishLogin($u);
+        return null;
+    }
+
+    private static function finishLogin(array $u): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        unset($_SESSION['mfa_pending']);
+        $_SESSION['uid'] = (int) $u['id'];
+        self::$user = self::$perms = null;
         DB::update('users', ['last_login_at' => date('Y-m-d H:i:s')], 'id=?', [$u['id']]);
         Audit::log('login', 'user', (int) $u['id']);
-        return null;
+    }
+
+    public const MFA_WINDOW_SEC = 300;
+
+    /** User id whose password was accepted and who now owes a second factor, if that is still fresh. */
+    public static function mfaPending(): ?int
+    {
+        $p = $_SESSION['mfa_pending'] ?? null;
+        if (!$p) {
+            return null;
+        }
+        if (time() - $p['at'] > self::MFA_WINDOW_SEC) {
+            unset($_SESSION['mfa_pending']);
+            return null;
+        }
+        return (int) $p['uid'];
+    }
+
+    /** Call after the second factor checked out. */
+    public static function completeMfa(): bool
+    {
+        $uid = self::mfaPending();
+        $proof = $_SESSION['mfa_proof'] ?? null;
+        unset($_SESSION['mfa_proof']); // one use
+        if (!$uid || !$proof || $proof['uid'] !== $uid || time() - $proof['at'] > self::MFA_WINDOW_SEC) {
+            return false; // the password was right, but nobody has shown the second factor in this session
+        }
+        $u = $uid ? DB::one('SELECT * FROM users WHERE id=? AND is_active=1', [$uid]) : null;
+        if (!$u) {
+            return false;
+        }
+        self::finishLogin($u);
+        return true;
     }
 
     public static function logout(): void

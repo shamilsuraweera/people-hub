@@ -29,7 +29,16 @@ final class AuthController extends Controller
             flash('error', $err);
             $this->redirect('/login');
         }
-        // Appearance follows the person: adopt their stored prefs on this browser, or save this browser's prefs on first sign-in.
+        if (Auth::mfaPending()) {
+            $this->redirect('/login/mfa');
+        }
+        self::afterLogin();
+        $this->redirect('/');
+    }
+
+    /** Appearance follows the person: adopt their stored prefs on this browser, or save this browser's prefs on first sign-in. */
+    public static function afterLogin(): void
+    {
         $uid = (int) Auth::id();
         $stored = UserPrefsService::load($uid);
         if ($stored) {
@@ -37,7 +46,6 @@ final class AuthController extends Controller
         } elseif ($local = \App\Core\Prefs::fromRequest()) {
             UserPrefsService::save($uid, $local);
         }
-        $this->redirect('/');
     }
 
     public function showForgot(): void

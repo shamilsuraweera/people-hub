@@ -59,7 +59,8 @@ final class EmployeeController extends Controller
         if (!$own && !can('employees.view')) {
             $this->abort(403, 'You can only view your own profile.');
         }
-        $this->view('employees/show', ['e' => $emp, 'showPay' => can('employees.manage') || $own]);
+        $components = can('payroll.manage') ? DB::all('SELECT * FROM salary_components WHERE employee_id=? ORDER BY type, name', [$emp['id']]) : [];
+        $this->view('employees/show', ['e' => $emp, 'showPay' => can('employees.manage') || $own, 'components' => $components]);
     }
 
     public function create(): void
@@ -112,6 +113,29 @@ final class EmployeeController extends Controller
         $this->redirect("/employees/$id");
     }
 
+    public function addComponent(string $id): void
+    {
+        Employee::find((int) $id) ?? $this->abort(404, 'Employee not found.');
+        $d = ['type' => $_POST['type'] ?? '', 'name' => trim((string) ($_POST['name'] ?? '')), 'amount' => $_POST['amount'] ?? ''];
+        $errs = Validator::check($d, ['type' => 'required|in:allowance,deduction', 'name' => 'required|max:80', 'amount' => 'required|numeric|min:0']);
+        if ($errs) {
+            flash('error', implode(' ', $errs));
+        } else {
+            $cid = DB::insert('salary_components', ['employee_id' => (int) $id] + $d);
+            Audit::log('add_component', 'employee', (int) $id, $d);
+            flash('success', 'Pay component added.');
+        }
+        $this->redirect("/employees/$id");
+    }
+
+    public function deleteComponent(string $id, string $cid): void
+    {
+        DB::run('DELETE FROM salary_components WHERE id=? AND employee_id=?', [(int) $cid, (int) $id]);
+        Audit::log('delete_component', 'employee', (int) $id, ['component' => (int) $cid]);
+        flash('success', 'Pay component removed.');
+        $this->redirect("/employees/$id");
+    }
+
     public function export(): void
     {
         $rows = DB::all(
@@ -124,9 +148,9 @@ final class EmployeeController extends Controller
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="employees-' . date('Ymd') . '.csv"');
         $out = fopen('php://output', 'w');
-        fputcsv($out, array_keys($rows[0] ?? ['emp_no' => '']));
+        fputcsv($out, array_keys($rows[0] ?? ['emp_no' => '']), ',', '"', '');
         foreach ($rows as $r) {
-            fputcsv($out, array_map([$this, 'csvSafe'], $r));
+            fputcsv($out, array_map([$this, 'csvSafe'], $r), ',', '"', '');
         }
         exit;
     }
@@ -154,7 +178,7 @@ final class EmployeeController extends Controller
             $this->redirect('/employees/import');
         }
         $h = fopen($f['tmp_name'], 'r');
-        $header = array_map(fn($c) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $c))), fgetcsv($h) ?: []);
+        $header = array_map(fn($c) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $c))), fgetcsv($h, null, ',', '"', '') ?: []);
         $required = ['emp_no', 'first_name', 'last_name', 'email', 'hire_date', 'basic_salary'];
         if (array_diff($required, $header)) {
             flash('error', 'Missing required columns: ' . implode(', ', array_diff($required, $header)));
@@ -164,7 +188,7 @@ final class EmployeeController extends Controller
         $errors = [];
         $line = 1;
         $seenNo = $seenEmail = [];
-        while (($cols = fgetcsv($h)) !== false) {
+        while (($cols = fgetcsv($h, null, ',', '"', '')) !== false) {
             $line++;
             if ($cols === [null] || count($cols) < count($header)) {
                 if ($cols !== [null]) { $errors[] = ['line' => $line, 'msg' => 'Wrong number of columns.']; }

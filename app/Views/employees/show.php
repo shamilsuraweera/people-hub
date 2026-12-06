@@ -32,4 +32,18 @@
     </dl>
   </section>
   <?php endif; ?>
+  <?php if (can('payroll.manage')): ?>
+  <section class="panel"><h2>Allowances &amp; deductions</h2>
+    <table class="table"><tbody>
+    <?php foreach ($components as $c): ?>
+      <tr><td><?= e($c['name']) ?> <span class="badge"><?= e($c['type']) ?></span></td><td class="r"><?= money($c['amount']) ?></td>
+        <td><form method="post" action="/employees/<?= (int) $e['id'] ?>/components/<?= (int) $c['id'] ?>/delete"><?= csrf_field() ?><button class="btn">Remove</button></form></td></tr>
+    <?php endforeach; if (!$components): ?><tr><td class="muted">None</td></tr><?php endif; ?>
+    </tbody></table>
+    <form method="post" action="/employees/<?= (int) $e['id'] ?>/components" class="inline-form" style="margin-top:.75rem"><?= csrf_field() ?>
+      <select name="type" style="width:auto"><option>allowance</option><option>deduction</option></select>
+      <input name="name" placeholder="Name" required><input name="amount" type="number" step="0.01" min="0" placeholder="Amount" required style="width:110px">
+      <button class="btn btn-primary">Add</button></form>
+  </section>
+  <?php endif; ?>
 </div>

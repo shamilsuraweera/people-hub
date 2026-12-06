@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController};
 
 /** @var App\Core\Router $router */
 
@@ -22,6 +22,8 @@ $router->get('/employees/import/template', [EmployeeController::class, 'importTe
 $router->get('/employees/{id}', [EmployeeController::class, 'show'], ['auth']);
 $router->get('/employees/{id}/edit', [EmployeeController::class, 'edit'], ['auth', 'can:employees.manage']);
 $router->post('/employees/{id}', [EmployeeController::class, 'update'], ['auth', 'can:employees.manage']);
+$router->post('/employees/{id}/components', [EmployeeController::class, 'addComponent'], ['auth', 'can:payroll.manage']);
+$router->post('/employees/{id}/components/{cid}/delete', [EmployeeController::class, 'deleteComponent'], ['auth', 'can:payroll.manage']);
 
 // Leave
 $router->get('/leave', [LeaveController::class, 'index'], ['auth', 'can:leave.request']);
@@ -35,3 +37,20 @@ $router->post('/leave/{id}/decide', [LeaveController::class, 'decide'], ['auth']
 $router->get('/notifications', [NotificationController::class, 'index'], ['auth']);
 $router->post('/notifications/read', [NotificationController::class, 'readAll'], ['auth']);
 $router->get('/notifications/{id}/open', [NotificationController::class, 'open'], ['auth']);
+
+// Attendance
+$router->get('/attendance', [AttendanceController::class, 'index'], ['auth']);
+$router->post('/attendance/clock', [AttendanceController::class, 'clock'], ['auth']);
+$router->get('/attendance/import', [AttendanceController::class, 'importForm'], ['auth', 'can:attendance.manage']);
+$router->post('/attendance/import', [AttendanceController::class, 'import'], ['auth', 'can:attendance.manage']);
+
+// Payroll
+$router->get('/payroll', [PayrollController::class, 'index'], ['auth', 'can:payroll.manage']);
+$router->post('/payroll', [PayrollController::class, 'generate'], ['auth', 'can:payroll.manage']);
+$router->get('/payslips', [PayrollController::class, 'mine'], ['auth']);
+$router->get('/payroll/{id}', [PayrollController::class, 'show'], ['auth', 'can:payroll.manage']);
+$router->post('/payroll/{id}/approve', [PayrollController::class, 'approve'], ['auth', 'can:payroll.manage']);
+$router->post('/payroll/{id}/lock', [PayrollController::class, 'lock'], ['auth', 'can:payroll.manage']);
+$router->get('/payroll/{id}/bank', [PayrollController::class, 'bankFile'], ['auth', 'can:payroll.manage']);
+$router->get('/payroll/{id}/payslip/{emp}', [PayrollController::class, 'payslip'], ['auth']);
+$router->get('/payroll/{id}/payslip/{emp}/pdf', [PayrollController::class, 'payslipPdf'], ['auth']);

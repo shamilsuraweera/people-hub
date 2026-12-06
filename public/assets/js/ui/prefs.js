@@ -1,16 +1,52 @@
-// Theme / accent / sidebar prefs: stored in a cookie the server whitelists and renders into <html data-*>.
+// Appearance prefs. The html data-* attributes are the source of truth in the page; they are mirrored to a cookie (instant,
+// read by the server on the next page) and saved to the account (so they follow the person to other browsers).
 const root = document.documentElement;
-const KEYS = ['theme', 'accent', 'nav'];
+const KEYS = ['theme', 'palette', 'accent', 'font', 'text', 'density', 'corners', 'icons', 'motion', 'nav'];
+const csrf = () => document.querySelector('meta[name=csrf]')?.content || '';
+let timer;
 
-export function savePref(key, value) {
+function current() {
   const cur = {};
   KEYS.forEach(k => { if (root.dataset[k]) cur[k] = root.dataset[k]; });
-  if (value === null || value === 'system' || value === 'default') delete cur[key]; else cur[key] = value;
-  if (value === null || value === 'system' || value === 'default') delete root.dataset[key]; else root.dataset[key] = value;
-  const body = new URLSearchParams(cur).toString();
-  document.cookie = 'ph_prefs=' + encodeURIComponent(body) + '; path=/; max-age=31536000; SameSite=Lax';
+  return cur;
 }
 
+function persist() {
+  const cur = current();
+  document.cookie = 'ph_prefs=' + encodeURIComponent(new URLSearchParams(cur).toString()) + '; path=/; max-age=31536000; SameSite=Lax';
+  clearTimeout(timer);
+  const state = document.getElementById('save-state');
+  if (state) state.textContent = 'Saving…';
+  timer = setTimeout(async () => {
+    try {
+      const body = new URLSearchParams(cur);
+      KEYS.forEach(k => { if (!(k in cur)) body.set(k, ''); }); // empty = back to default
+      body.set('_csrf', csrf());
+      const res = await fetch('/account/appearance', { method: 'POST', body, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (state) state.textContent = res.ok ? 'Saved' : 'Could not save to your account (kept on this browser)';
+    } catch { if (state) state.textContent = 'Offline: kept on this browser'; }
+  }, 350);
+}
+
+const isDefault = v => v === null || v === '' || v === 'system' || v === 'default';
+
+export function savePref(key, value) {
+  if (isDefault(value)) delete root.dataset[key]; else root.dataset[key] = value;
+  if (key === 'icons') applyIcons();
+  persist();
+}
+
+// "Menu icons: Filled" applies to every row at once; the selected row is always filled.
+function applyIcons() {
+  const filled = root.dataset.icons === 'filled';
+  document.querySelectorAll('.nav-link').forEach(a => {
+    const use = a.querySelector('use'); if (!use) return;
+    const base = use.getAttribute('href').replace(/-filled$/, '');
+    use.setAttribute('href', filled || a.hasAttribute('aria-current') ? base + '-filled' : base);
+  });
+}
+
+// Quick menu (theme + accent) in the sidebar footer.
 const menu = document.getElementById('appearance-menu');
 const trigger = document.querySelector('[data-appearance]');
 if (menu && trigger) {
@@ -37,3 +73,11 @@ if (menu && trigger) {
   document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { close(); trigger.focus(); } });
 }
+
+// Appearance screen: every radio applies live and saves.
+const form = document.querySelector('form[data-autosave]');
+form?.addEventListener('change', e => {
+  const r = e.target.closest('input[type=radio]');
+  if (r) savePref(r.name, r.value);
+});
+// "Reset" posts normally (the server clears the stored prefs and the cookie), so no JS needed for it.

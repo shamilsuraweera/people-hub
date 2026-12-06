@@ -43,18 +43,23 @@ A nice walkthrough: sign in as **employee** → request leave → sign in as **m
 ## Tests
 
 ```bash
-composer test        # PHPUnit: 135 tests against the separate DB_NAME_TEST database
+composer test        # PHPUnit: 145 tests against the separate DB_NAME_TEST database
 ```
 Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) document upload validation, manual attendance corrections and absence counting, and the holiday calendar.
 
 ## Interface
 
-A token-driven design system ("Cortex") in plain CSS and small vanilla-JS modules, with no build step on the server: light/dark/system theme and seven accent colours (stored in a whitelisted cookie and rendered server-side, so there is no flash and no inline script), a collapsible sidebar, a phone slide-in menu, Fluent icons from a committed SVG sprite, a self-hosted Manrope font, tables that become card lists on phones, SVG-free CSS charts, and `<dialog>` confirmations. A PHPUnit test checks WCAG AA contrast of every text/background token pair in both themes. Needs a browser with CSS `light-dark()` (Chrome 123+, Safari 17.5+, Firefox 120+).
+A token-driven design system ("Cortex") in plain CSS and small vanilla-JS modules, with no build step on the server. Fluent icons come from a committed SVG sprite, Manrope is self-hosted, tables become card lists on phones, charts are server-rendered, and confirmations use `<dialog>`. Needs a browser with CSS `light-dark()` (Chrome 123+, Safari 17.5+, Firefox 120+).
+
+**Appearance screen** (Account > Appearance) with a live preview: theme (light/dark/system), six palettes (Slate, Neutral, Warm, Ocean, Forest, Plum), seven accents, five body fonts, text size, density, corner radius, outline or filled menu icons, reduced motion, and sidebar state. Choices apply instantly, are rendered server-side from a whitelisted cookie (no flash, no inline script) and are also saved to the account so they follow you to any browser. A PHPUnit test checks WCAG AA contrast for every palette x accent x theme combination.
+
+**Workspace**: pin up to six menu items to a "Pinned" section; a role-aware menu guide explains each section; employee profiles open in stackable, resizable side drawers (drag or arrow-key the edge; Esc closes the top one); wide tables get floating scroll arrows.
 
 | | |
 |---|---|
 | ![Dashboard](docs/screenshots/dashboard-light.png) | ![Reports, dark](docs/screenshots/reports-dark.png) |
-| ![Employees](docs/screenshots/employees-light.png) | ![Phone](docs/screenshots/employees-mobile-dark.png) |
+| ![Appearance, dark ocean](docs/screenshots/appearance-dark-ocean.png) | ![Appearance, warm light](docs/screenshots/appearance-warm-light.png) |
+| ![Drawers](docs/screenshots/drawers.png) | ![Phone](docs/screenshots/employees-mobile-dark.png) |
 
 Node is only needed to regenerate the icon sprite and fonts (`npm run build:icons`, `npm run build:fonts`); the outputs are committed.
 

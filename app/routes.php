@@ -96,6 +96,9 @@ $router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], [
 // Account
 $router->get('/account/password', [AccountController::class, 'passwordForm'], ['auth']);
 $router->post('/account/password', [AccountController::class, 'changePassword'], ['auth']);
+$router->get('/account/appearance', [AccountController::class, 'appearance'], ['auth']);
+$router->post('/account/appearance', [AccountController::class, 'saveAppearance'], ['auth']);
+$router->post('/account/pins', [AccountController::class, 'togglePin'], ['auth']);
 $router->post('/account/email', [AccountController::class, 'emailPrefs'], ['auth']);
 
 // User administration

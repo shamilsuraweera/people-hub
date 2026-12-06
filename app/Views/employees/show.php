@@ -9,7 +9,7 @@
       <dt>Employee no</dt><dd><?= e($e['emp_no']) ?></dd>
       <dt>Department</dt><dd><?= e($e['department'] ?? '—') ?></dd>
       <dt>Designation</dt><dd><?= e($e['designation'] ?? '—') ?></dd>
-      <dt>Reports to</dt><dd><?= e($e['manager_name'] ?? '—') ?></dd>
+      <dt>Reports to</dt><dd><?php if (!empty($e['manager_id']) && !empty($e['manager_name']) && can('employees.view')): ?><a href="/employees/<?= (int) $e['manager_id'] ?>" data-drawer data-title="<?= e($e['manager_name']) ?>"><?= e($e['manager_name']) ?></a><?php else: ?><?= e($e['manager_name'] ?? '—') ?><?php endif; ?></dd>
       <dt>Joined</dt><dd><?= e($e['hire_date']) ?></dd>
       <?php if ($e['exit_date']): ?><dt>Exit date</dt><dd><?= e($e['exit_date']) ?></dd><?php endif; ?>
     </dl>

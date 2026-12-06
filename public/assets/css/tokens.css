@@ -110,6 +110,38 @@
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark']  { color-scheme: dark; }
 
+/* --- Palettes (pass 2). Slate is the default in :root; each of these replaces the neutral ramp and, where noted, the brand.
+   They sit BEFORE the accent rules so a chosen accent still wins. ContrastTest checks every palette x accent x theme. --- */
+[data-palette='slate'] { /* same values as :root; exists so the Appearance screen can draw a Slate swatch under another palette */
+  --cx-bg: light-dark(#ffffff, #1b2130);  --cx-surface: light-dark(#f3f5f9, #232a3b);  --cx-surface-2: light-dark(#e6ebf3, #2d364b);
+  --cx-border: light-dark(#ccd4e2, #3d4864);  --cx-fg: light-dark(#0b1220, #eef2f9);  --cx-muted: light-dark(#475569, #b7c1d6);
+  --cx-brand: light-dark(#2456c4, #78b0f7);
+}
+[data-palette='neutral'] {
+  --cx-bg: light-dark(#ffffff, #1c1c1c);  --cx-surface: light-dark(#f5f5f5, #262626);  --cx-surface-2: light-dark(#eeeeee, #303030);
+  --cx-border: light-dark(#d6d6d6, #4a4a4a);  --cx-fg: light-dark(#111111, #f2f2f2);  --cx-muted: light-dark(#525252, #b8b8b8);
+}
+[data-palette='warm'] {
+  --cx-bg: light-dark(#fffdf9, #211c15);  --cx-surface: light-dark(#f8f4ec, #2b251c);  --cx-surface-2: light-dark(#f2ece0, #372f24);
+  --cx-border: light-dark(#ddd1bd, #54493a);  --cx-fg: light-dark(#1c1710, #f6f1e7);  --cx-muted: light-dark(#5a4f3d, #c4b9a4);
+  --cx-brand: light-dark(#a3480f, #f0a060);
+}
+[data-palette='ocean'] {
+  --cx-bg: light-dark(#fcfeff, #0f2230);  --cx-surface: light-dark(#eef6fa, #153042);  --cx-surface-2: light-dark(#e4f1f7, #1d4057);
+  --cx-border: light-dark(#c2d9e6, #31607d);  --cx-fg: light-dark(#08202e, #e6f4fb);  --cx-muted: light-dark(#3f5b6b, #a9c6d6);
+  --cx-brand: light-dark(#0b6a8f, #5cc4ec);
+}
+[data-palette='forest'] {
+  --cx-bg: light-dark(#fbfdfb, #13221a);  --cx-surface: light-dark(#eef5ef, #1a2e22);  --cx-surface-2: light-dark(#e3efe6, #233d2e);
+  --cx-border: light-dark(#c0d6c5, #3b6149);  --cx-fg: light-dark(#0e1f14, #e8f5ec);  --cx-muted: light-dark(#3f5a47, #adc7b4);
+  --cx-brand: light-dark(#1c6b3a, #6fd593);
+}
+[data-palette='plum'] {
+  --cx-bg: light-dark(#fffcfe, #221427);  --cx-surface: light-dark(#f6eff7, #2d1c33);  --cx-surface-2: light-dark(#f2e8f4, #3a2542);
+  --cx-border: light-dark(#ddc8e0, #5c3f68);  --cx-fg: light-dark(#1d0f20, #f7ecf9);  --cx-muted: light-dark(#5a4060, #c9b1cf);
+  --cx-brand: light-dark(#8a2a9b, #d99aeb);
+}
+
 /* --- Accent choices replace --cx-brand (swatch variables are defined once in :root above) --- */
 :root[data-accent='indigo'] { --cx-brand: var(--cx-accent-indigo); }
 :root[data-accent='violet'] { --cx-brand: var(--cx-accent-violet); }
@@ -119,12 +151,17 @@
 :root[data-accent='amber']  { --cx-brand: var(--cx-accent-amber); }
 :root[data-accent='rose']   { --cx-brand: var(--cx-accent-rose); }
 
-/* --- Density and corners (pass 2 exposes these in an Appearance screen) --- */
+/* --- Density, corners, text size and body font (set on the Appearance screen) --- */
 :root[data-density='compact'] { --cx-control-h: 2rem; --cx-control-h-sm: 1.75rem; --cx-row-py: 0.375rem; }
+:root[data-density='spacious'] { --cx-control-h: 2.75rem; --cx-control-h-sm: 2.25rem; --cx-row-py: 1rem; }
 :root[data-corners='sharp'] { --cx-round: 0.125rem; }
 :root[data-corners='soft']  { --cx-round: 0.875rem; }
 :root[data-text='small'] { font-size: 15px; }
 :root[data-text='large'] { font-size: 18px; }
+:root[data-font='manrope']  { --cx-font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif; }
+:root[data-font='humanist'] { --cx-font-sans: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif; }
+:root[data-font='serif']    { --cx-font-sans: Charter, 'Bitstream Charter', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; }
+:root[data-font='mono']     { --cx-font-sans: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace; }
 
 /* --- Cards ---------------------------------------------------------------- */
 .cx-card {

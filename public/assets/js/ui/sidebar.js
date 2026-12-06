@@ -14,7 +14,9 @@ if (nav) {
     const a = nav.querySelector('.nav-link[aria-current="page"]');
     if (!a) { glide.classList.remove('ready'); return; }
     if (instant) glide.style.transition = 'none';
-    glide.style.setProperty('--glide-y', a.offsetTop + 'px');
+    // Rows sit inside .nav-row wrappers, so measure against the nav instead of trusting offsetTop.
+    const y = a.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
+    glide.style.setProperty('--glide-y', y + 'px');
     glide.style.height = a.offsetHeight + 'px';
     glide.classList.add('ready');
     if (instant) { glide.offsetHeight; glide.style.transition = ''; }

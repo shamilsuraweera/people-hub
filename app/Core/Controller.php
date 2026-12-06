@@ -7,6 +7,10 @@ abstract class Controller
 {
     protected function view(string $view, array $data = [], string $layout = 'layout/main'): void
     {
+        // A drawer asks for just the page content, without the shell around it.
+        if ($layout === 'layout/main' && ($_SERVER['HTTP_X_DRAWER'] ?? '') === '1') {
+            $layout = 'layout/bare';
+        }
         extract($data, EXTR_SKIP);
         ob_start();
         require __DIR__ . '/../Views/' . $view . '.php';

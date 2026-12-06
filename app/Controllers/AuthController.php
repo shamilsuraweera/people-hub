@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{Auth, Controller, Validator};
-use App\Services\PasswordResetService;
+use App\Services\{PasswordResetService, UserPrefsService};
 
 final class AuthController extends Controller
 {
@@ -28,6 +28,14 @@ final class AuthController extends Controller
         if ($err) {
             flash('error', $err);
             $this->redirect('/login');
+        }
+        // Appearance follows the person: adopt their stored prefs on this browser, or save this browser's prefs on first sign-in.
+        $uid = (int) Auth::id();
+        $stored = UserPrefsService::load($uid);
+        if ($stored) {
+            \App\Core\Prefs::setCookie(\App\Core\Prefs::encode($stored));
+        } elseif ($local = \App\Core\Prefs::fromRequest()) {
+            UserPrefsService::save($uid, $local);
         }
         $this->redirect('/');
     }

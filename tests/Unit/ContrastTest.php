@@ -111,6 +111,31 @@ final class ContrastTest extends TestCase
         return $t;
     }
 
+    /** @return string[] palette names defined as :root[data-palette='x'] blocks */
+    private function paletteNames(): array
+    {
+        preg_match_all("/\[data-palette='([a-z]+)'\]\s*\{/", $this->css, $m);
+        return $m[1];
+    }
+
+    /** Tokens for a palette: the slate base with that palette's overrides applied. */
+    private function paletteTokens(string $palette, int $theme): array
+    {
+        $t = $this->tokens($theme);
+        if (!preg_match("/\[data-palette='$palette'\]\s*\{(.*?)\n\}/s", $this->css, $blk)) {
+            $this->fail("palette $palette block not found");
+        }
+        preg_match_all('/--cx-([a-z0-9-]+):\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/i', $blk[1], $m, PREG_SET_ORDER);
+        foreach ($m as $row) {
+            $t[$row[1]] = self::hex($row[2 + $theme]);
+        }
+        foreach (['brand', 'danger', 'success', 'warning'] as $k) {
+            $t["$k-ink"] = self::mix($t[$k], 80, $t['fg']);
+        }
+        $t['canvas'] = $theme === 0 ? self::mix($t['surface-2'], 88, $t['border']) : self::mix($t['bg'], 70, [0, 0, 0]);
+        return $t;
+    }
+
     /** @return string[] accent names defined as --cx-accent-NAME swatches */
     private function accentNames(): array
     {
@@ -222,5 +247,45 @@ final class ContrastTest extends TestCase
             }
         }
         $this->assertSame([], $bad, 'Colours belong in tokens.css only: ' . implode(' | ', $bad));
+    }
+
+    public function testSixPalettesExistSlateBeingTheDefault(): void
+    {
+        $this->assertEqualsCanonicalizing(['slate', 'neutral', 'warm', 'ocean', 'forest', 'plum'], $this->paletteNames());
+    }
+
+    /** Every palette x theme: text, brand, status colours, tints, and every accent on that palette's surfaces. */
+    public function testEveryPaletteMeetsAaInBothThemesWithEveryAccent(): void
+    {
+        $fails = [];
+        foreach ($this->paletteNames() as $pal) {
+            foreach ([0, 1] as $theme) {
+                $t = $this->paletteTokens($pal, $theme);
+                $tag = "$pal/" . ($theme ? 'dark' : 'light');
+                $chk = function (string $label, array $fg, array $bg) use (&$fails, $tag): void {
+                    $r = self::ratio($fg, $bg);
+                    if ($r < self::AA) { $fails[] = sprintf('%s %s = %.2f', $tag, $label, $r); }
+                };
+                foreach (['fg', 'muted'] as $fg) {
+                    foreach (['bg', 'surface', 'surface-2', 'canvas'] as $on) { $chk("$fg on $on", $t[$fg], $t[$on]); }
+                }
+                foreach (['brand', 'danger', 'success', 'warning'] as $fg) {
+                    foreach (['bg', 'surface', 'canvas'] as $on) { $chk("$fg on $on", $t[$fg], $t[$on]); }
+                }
+                $chk('brand-fg on brand', $t['brand-fg'], $t['brand']);
+                foreach ([['brand', 0.12], ['brand', 0.20], ['danger', 0.12], ['success', 0.12], ['warning', 0.12]] as [$c, $a]) {
+                    foreach (['bg', 'surface'] as $under) {
+                        $chk(sprintf('%s-ink on %d%% tint over %s', $c, $a * 100, $under), $t["$c-ink"], self::over($t[$c], $a, $t[$under]));
+                    }
+                }
+                foreach ($this->accentNames() as $acc) {
+                    foreach (['bg', 'surface', 'canvas'] as $on) { $chk("accent $acc on $on", $t["accent-$acc"], $t[$on]); }
+                    $chk("brand-fg on accent $acc", $t['brand-fg'], $t["accent-$acc"]);
+                    $ink = self::mix($t["accent-$acc"], 80, $t['fg']);
+                    foreach (['bg', 'surface'] as $under) { $chk("accent $acc ink on 12% tint over $under", $ink, self::over($t["accent-$acc"], 0.12, $t[$under])); }
+                }
+            }
+        }
+        $this->assertSame([], $fails, count($fails) . " failures:\n" . implode("\n", $fails));
     }
 }

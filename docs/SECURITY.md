@@ -23,6 +23,7 @@
 | Password reset by email | 256-bit single-use token stored only as SHA-256, 60-minute expiry, 3 requests per account per hour, identical response for unknown accounts, links built from `APP_URL` (not the Host header), a reset kills sibling links, API tokens and lockouts, and a "password changed" notice is emailed | `PasswordResetService`, `Mailer` |
 | Mail | Queued in the database so a mail outage never breaks a request; subjects and names are stripped of CR/LF (header injection); disabled users are never emailed | `Mailer` |
 | Operations | Public `/health` is stateless and reveals only ok/fail; detailed status needs the `users.manage` permission; `.htaccess` blocks dotfiles; HSTS is sent over HTTPS | `HealthService`, `public/.htaccess` |
+| UI preferences | Appearance is stored as a whitelisted query string (unknown keys/values are dropped on read and write, so a tampered cookie cannot inject into `<html>`); pins are accepted only for menu items the user can already see and capped at six; the post-pin redirect only goes to a same-site path | `Prefs`, `UserPrefsService`, `AccountController::togglePin` |
 | Backups | Gzip integrity-checked, mode 600, 14-day retention, optional off-box copy, restore round-trip automated by `bin/verify-backup.sh` (every table must exist; row counts compared) | `bin/backup.sh`, `bin/verify-backup.sh` |
 
 Known gaps (deliberate, for scope): no MFA; no per-token rate limiting (do it at Cloudflare/Apache); changing a password does not end the user's other active sessions; uploaded files are not virus-scanned.

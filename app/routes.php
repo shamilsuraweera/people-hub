@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController};
 
 /** @var App\Core\Router $router */
 
@@ -22,6 +22,7 @@ $router->get('/employees/import/template', [EmployeeController::class, 'importTe
 $router->get('/employees/{id}', [EmployeeController::class, 'show'], ['auth']);
 $router->get('/employees/{id}/edit', [EmployeeController::class, 'edit'], ['auth', 'can:employees.manage']);
 $router->post('/employees/{id}', [EmployeeController::class, 'update'], ['auth', 'can:employees.manage']);
+$router->post('/employees/{id}/documents', [DocumentController::class, 'upload'], ['auth', 'can:employees.manage']);
 $router->post('/employees/{id}/components', [EmployeeController::class, 'addComponent'], ['auth', 'can:payroll.manage']);
 $router->post('/employees/{id}/components/{cid}/delete', [EmployeeController::class, 'deleteComponent'], ['auth', 'can:payroll.manage']);
 
@@ -76,3 +77,22 @@ $router->get('/api/v1/employees/{id}', [ApiController::class, 'employee'], ['api
 $router->get('/api/v1/leave/requests', [ApiController::class, 'leaveList'], ['api', 'can:leave.request']);
 $router->post('/api/v1/leave/requests', [ApiController::class, 'leaveCreate'], ['api', 'can:leave.request']);
 $router->get('/api/v1/attendance', [ApiController::class, 'attendance'], ['api']);
+
+// Documents
+$router->get('/documents/{id}/download', [DocumentController::class, 'download'], ['auth']);
+$router->post('/documents/{id}/delete', [DocumentController::class, 'delete'], ['auth', 'can:employees.manage']);
+
+// Account
+$router->get('/account/password', [AccountController::class, 'passwordForm'], ['auth']);
+$router->post('/account/password', [AccountController::class, 'changePassword'], ['auth']);
+
+// User administration
+$router->get('/users', [UserController::class, 'index'], ['auth', 'can:users.manage']);
+$router->get('/users/new', [UserController::class, 'create'], ['auth', 'can:users.manage']);
+$router->post('/users', [UserController::class, 'store'], ['auth', 'can:users.manage']);
+$router->get('/users/{id}/edit', [UserController::class, 'edit'], ['auth', 'can:users.manage']);
+$router->post('/users/{id}', [UserController::class, 'update'], ['auth', 'can:users.manage']);
+$router->post('/users/{id}/reset-password', [UserController::class, 'resetPassword'], ['auth', 'can:users.manage']);
+
+// Audit
+$router->get('/audit', [AuditController::class, 'index'], ['auth', 'can:audit.view']);

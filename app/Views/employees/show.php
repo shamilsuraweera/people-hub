@@ -46,4 +46,17 @@
       <button class="btn btn-primary">Add</button></form>
   </section>
   <?php endif; ?>
+  <?php if ($canDocs): ?>
+  <section class="panel"><h2>Documents</h2>
+    <table class="table"><tbody>
+    <?php foreach ($documents as $d): ?><tr><td><a href="/documents/<?= (int) $d['id'] ?>/download"><?= e($d['title']) ?></a><br><small class="muted"><?= e($d['original_name']) ?> · <?= e(number_format($d['size'] / 1024, 0)) ?> KB · <?= e($d['created_at']) ?></small></td>
+      <td><?php if (can('employees.manage')): ?><form method="post" action="/documents/<?= (int) $d['id'] ?>/delete" onsubmit="return confirm('Delete this document?')"><?= csrf_field() ?><button class="btn">Delete</button></form><?php endif; ?></td></tr>
+    <?php endforeach; if (!$documents): ?><tr><td class="muted">No documents.</td></tr><?php endif; ?></tbody></table>
+    <?php if (can('employees.manage')): ?>
+    <form method="post" action="/employees/<?= (int) $e['id'] ?>/documents" enctype="multipart/form-data" class="inline-form" style="margin-top:.75rem"><?= csrf_field() ?>
+      <input name="title" placeholder="Title, e.g. Signed contract" required maxlength="120"><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.docx" required style="width:auto">
+      <button class="btn btn-primary">Upload</button></form><small class="muted">PDF, JPG, PNG or DOCX, up to 5 MB.</small>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
 </div>

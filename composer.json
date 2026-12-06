@@ -14,7 +14,7 @@
   "scripts": {
     "migrate": "php bin/migrate.php",
     "seed": "php bin/seed.php",
-    "serve": "php -S localhost:8080 -t public public/router.php",
+    "serve": "php -d upload_max_filesize=6M -d post_max_size=8M -S localhost:8080 -t public public/router.php",
     "test": "phpunit"
   }
 }

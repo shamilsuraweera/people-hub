@@ -10,6 +10,8 @@ $nav = [
     ['/onboarding', 'Onboarding', null],
     ['/payroll', 'Payroll', 'payroll.manage'],
     ['/reports', 'Reports', 'reports.view'],
+    ['/users', 'Users', 'users.manage'],
+    ['/audit', 'Audit log', 'audit.view'],
 ];
 $unread = \App\Services\Notifier::unread((int) $u['id']);
 $f = flash();
@@ -31,6 +33,7 @@ $f = flash();
     <?php endforeach; ?>
     <?php if (can('leave.request') && $u['employee_id']): ?><a href="/leave" class="<?= $path === '/leave' || $path === '/leave/new' ? 'active' : '' ?>">My leave</a><?php endif; ?>
     <?php if (!can('leave.approve') && can('leave.manage')): ?><a href="/leave/approvals" class="<?= $path === '/leave/approvals' ? 'active' : '' ?>">Leave approvals</a><?php endif; ?>
+    <a href="/account/password" class="<?= $path === '/account/password' ? 'active' : '' ?>">Password</a>
     <a href="/tokens" class="<?= $path === '/tokens' ? 'active' : '' ?>">API tokens</a>
     <?php if ($u['employee_id']): ?><a href="/payslips" class="<?= $path === '/payslips' ? 'active' : '' ?>">My payslips</a><?php endif; ?>
     <?php if ($u['employee_id']): ?>

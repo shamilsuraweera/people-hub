@@ -60,7 +60,9 @@ final class EmployeeController extends Controller
             $this->abort(403, 'You can only view your own profile.');
         }
         $components = can('payroll.manage') ? DB::all('SELECT * FROM salary_components WHERE employee_id=? ORDER BY type, name', [$emp['id']]) : [];
-        $this->view('employees/show', ['e' => $emp, 'showPay' => can('employees.manage') || $own, 'components' => $components]);
+        $canDocs = can('employees.manage') || $own;
+        $documents = $canDocs ? DB::all('SELECT id,title,original_name,size,created_at FROM employee_documents WHERE employee_id=? ORDER BY id DESC', [$emp['id']]) : [];
+        $this->view('employees/show', ['e' => $emp, 'showPay' => can('employees.manage') || $own, 'components' => $components, 'documents' => $documents, 'canDocs' => $canDocs]);
     }
 
     public function create(): void

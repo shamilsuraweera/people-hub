@@ -17,6 +17,8 @@ php bin\migrate.php
 php bin\seed.php      # demo data only - skip in production and create real users instead
 ```
 
+Set `upload_max_filesize = 6M` and `post_max_size = 8M` in `php.ini` (document uploads allow 5 MB; the default 2 MB limit would reject larger files).
+
 ## 3. Apache virtual host
 Point the document root at **`public\`** only (never the project root):
 ```apache

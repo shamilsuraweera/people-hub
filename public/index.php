@@ -51,6 +51,17 @@ try {
         }
     }
 
+    if (($u = Auth::user()) && $u['must_change_password']) {
+        $p = parse_url($uri, PHP_URL_PATH);
+        if ($isApi) {
+            $errors->show(403, 'Password change required. Sign in to the web app to set a new password.');
+        }
+        if (!in_array($p, ['/account/password', '/logout'], true)) {
+            header('Location: /account/password');
+            exit;
+        }
+    }
+
     if ($method === 'POST' && !$isApi && !Csrf::valid($_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
         $errors->show(419, 'Your session expired or the form was tampered with. Go back, refresh and try again.');
     }

@@ -15,7 +15,7 @@ final class Auth
     {
         if (self::$user === null && !empty($_SESSION['uid'])) {
             self::$user = DB::one(
-                'SELECT u.id,u.name,u.email,u.is_active,r.name AS role, r.id AS role_id,
+                'SELECT u.id,u.name,u.email,u.is_active,u.must_change_password,r.name AS role, r.id AS role_id,
                         (SELECT id FROM employees WHERE user_id=u.id) AS employee_id
                  FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?',
                 [$_SESSION['uid']]

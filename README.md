@@ -1,0 +1,59 @@
+# PeopleHub
+
+A compact in-house **HRMS** built with plain PHP 8 and MariaDB: employees, onboarding, attendance, leave workflow, Sri Lankan payroll (EPF / ETF / APIT), reporting, and a REST API. No framework on purpose, so the fundamentals (routing, PDO, sessions, CSRF, RBAC) are all visible in ~2,000 lines.
+
+## Features
+
+| Area | What it does |
+|---|---|
+| **Employees** | CRUD, live AJAX search and filters, CSV import with per-line validation report, CSV export (formula-injection safe), pay components (allowances/deductions) |
+| **Onboarding** | Template checklist auto-created for every new hire, tasks assigned to HR / manager / employee / admin with due dates, notifications and progress bars |
+| **Attendance** | Clock in/out, late and short-day rules (09:00 start, 15 min grace, 8 h), CSV import from biometric exports, monthly summary |
+| **Leave** | Employee → manager → HR approval, working-day maths (weekends and holidays excluded, half days), balance reservation, overlap and balance checks, in-app notifications, optional Slack/Teams webhook |
+| **Payroll** | Monthly run from salary + allowances − no-pay days; EPF 8/12 %, ETF 3 %, APIT slabs; four-eyes approval; lock; PDF payslips; bank-transfer CSV |
+| **Reports** | Headcount, hires vs exits, attrition, leave utilisation, payroll cost; Excel export; salary data restricted to payroll managers |
+| **REST API** | Bearer-token JSON API (`/api/v1`), OpenAPI spec in `api/openapi.yaml` |
+| **Security** | RBAC, Argon2id, CSRF, login throttling, CSP, audit log, hashed API tokens — see [docs/SECURITY.md](docs/SECURITY.md) |
+| **Operations** | Backup/restore scripts, deploy scripts (bash + PowerShell), scheduled jobs for leave accrual and approval reminders — see [docs/xampp-windows-deploy.md](docs/xampp-windows-deploy.md) |
+
+Schema: [docs/ERD.md](docs/ERD.md).
+
+## Run it locally
+
+Requirements: PHP ≥ 8.2 (`pdo_mysql`, `mbstring`, `zip`, `gd`, `sodium`), MariaDB/MySQL, Composer.
+
+```bash
+composer install
+cp .env.example .env                 # set DB_* values
+# create the database and user (and a second DB for tests)
+php bin/migrate.php                  # apply SQL migrations
+php bin/seed.php                     # demo data
+composer serve                       # http://localhost:8080
+```
+
+Demo logins (password `Password@123`): `admin@`, `hr@`, `manager@`, `employee@peoplehub.test`.
+
+A nice walkthrough: sign in as **employee** → request leave → sign in as **manager** → approve → **hr** → approve → balance is deducted. Then as **hr** run payroll for the month, as **admin** approve it, and as **employee** download your payslip PDF.
+
+## Tests
+
+```bash
+composer test        # PHPUnit: 50 tests against the separate DB_NAME_TEST database
+```
+Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import and API tokens.
+
+## Layout
+
+```
+public/        front controller, assets
+app/Core/      Router, DB, Auth, ApiAuth, Csrf, Session, Validator, Audit
+app/Services/  LeaveService, PayrollService, AttendanceService, OnboardingService, ReportService, Notifier
+app/Controllers, app/Models, app/Views
+database/migrations/   versioned SQL (run by bin/migrate.php)
+bin/           migrate, seed, backup/restore, deploy, scheduled jobs
+tests/         PHPUnit
+```
+
+## Payroll assumptions
+
+EPF/ETF are calculated on basic salary after no-pay deductions; the daily rate is basic ÷ 30; APIT uses the monthly bands in `database/migrations/005_apit_slabs.sql` (first band is the tax-free threshold). **Verify all rates against current statutory tables before real use** — they are data, so changing them needs no code change to the bands (EPF/ETF percentages are constants in `PayrollService`).

@@ -30,6 +30,9 @@ abstract class Controller
 
     protected function abort(int $code, string $msg = ''): never
     {
+        if (str_starts_with(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/api/')) {
+            $this->json(['error' => $msg ?: 'Error', 'status' => $code], $code);
+        }
         http_response_code($code);
         $titles = [403 => 'Forbidden', 404 => 'Not found', 419 => 'Session expired'];
         $this->view('errors/error', ['code' => $code, 'title' => $titles[$code] ?? 'Error', 'msg' => $msg], Auth::user() ? 'layout/main' : 'layout/guest');

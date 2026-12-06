@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController};
 
 /** @var App\Core\Router $router */
 
@@ -63,3 +63,16 @@ $router->post('/onboarding/start/{id}', [OnboardingController::class, 'start'], 
 // Reports
 $router->get('/reports', [ReportController::class, 'index'], ['auth', 'can:reports.view']);
 $router->get('/reports/{name}/export', [ReportController::class, 'export'], ['auth', 'can:reports.view']);
+
+// API tokens (web UI)
+$router->get('/tokens', [TokenController::class, 'index'], ['auth']);
+$router->post('/tokens', [TokenController::class, 'create'], ['auth']);
+$router->post('/tokens/{id}/revoke', [TokenController::class, 'revoke'], ['auth']);
+
+// REST API v1 (bearer token, JSON)
+$router->get('/api/v1/me', [ApiController::class, 'me'], ['api']);
+$router->get('/api/v1/employees', [ApiController::class, 'employees'], ['api', 'can:employees.view']);
+$router->get('/api/v1/employees/{id}', [ApiController::class, 'employee'], ['api']);
+$router->get('/api/v1/leave/requests', [ApiController::class, 'leaveList'], ['api', 'can:leave.request']);
+$router->post('/api/v1/leave/requests', [ApiController::class, 'leaveCreate'], ['api', 'can:leave.request']);
+$router->get('/api/v1/attendance', [ApiController::class, 'attendance'], ['api']);

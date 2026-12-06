@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: PeopleHub API
+  version: 1.0.0
+  description: |
+    JSON API for PeopleHub. Authenticate with a bearer token created on the **API tokens** page.
+    A token carries the same permissions as the user who created it. Rate limiting is expected at the
+    reverse proxy / Cloudflare layer.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /me:
+    get:
+      summary: Current user
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Me' } } } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /employees:
+    get:
+      summary: List employees (requires employees.view)
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Search name, ID or email }
+        - { name: dept, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [probation, active, resigned, terminated] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Employee' } }
+                  meta: { type: object, properties: { page: { type: integer }, per_page: { type: integer }, total: { type: integer } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+  /employees/{id}:
+    get:
+      summary: One employee (own record, or employees.view)
+      parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Employee' } } } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /leave/requests:
+    get:
+      summary: Own leave requests (scope=all needs leave.manage)
+      parameters: [ { name: scope, in: query, schema: { type: string, enum: [all] } } ]
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Submit a leave request (enters the manager → HR approval workflow)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [leave_type_id, start_date, end_date]
+              properties:
+                leave_type_id: { type: integer }
+                start_date: { type: string, format: date }
+                end_date: { type: string, format: date }
+                half_day: { type: boolean }
+                reason: { type: string, maxLength: 255 }
+      responses:
+        '201': { description: Created }
+        '422': { description: Validation failed or business rule (balance, overlap, no working days) }
+  /attendance:
+    get:
+      summary: Attendance records (own; other employees need attendance.view)
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: employee_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '403': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { type: object, properties: { error: { type: string }, status: { type: integer } } } } }
+  schemas:
+    Me:
+      type: object
+      properties: { id: { type: integer }, name: { type: string }, email: { type: string }, role: { type: string }, employee_id: { type: integer, nullable: true } }
+    Employee:
+      type: object
+      properties:
+        id: { type: integer }
+        emp_no: { type: string }
+        first_name: { type: string }
+        last_name: { type: string }
+        email: { type: string }
+        department: { type: string, nullable: true }
+        designation: { type: string, nullable: true }
+        hire_date: { type: string, format: date }
+        status: { type: string }
+        basic_salary: { type: number, description: Only returned to users with employees.manage }

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Core\{Auth, Controller, Csrf, Env, Router, Session};
+use App\Core\{ApiAuth, Auth, Controller, Csrf, Env, Router, Session};
 
 require __DIR__ . '/../app/bootstrap.php';
 
@@ -18,7 +18,12 @@ final class ErrorPage extends Controller
 }
 
 try {
-    Session::start();
+    $isApi = str_starts_with(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/api/');
+    if ($isApi) {
+        $_SESSION = []; // stateless: no session cookie, identity comes from the bearer token
+    } else {
+        Session::start();
+    }
     $router = new Router();
     require __DIR__ . '/../app/routes.php';
 
@@ -33,6 +38,10 @@ try {
     [$handler, $params, $middleware] = $match;
 
     foreach ($middleware as $mw) {
+        if ($mw === 'api' && !ApiAuth::login()) {
+            header('WWW-Authenticate: Bearer');
+            $errors->show(401, 'Missing or invalid bearer token.');
+        }
         if ($mw === 'auth' && !Auth::user()) {
             header('Location: /login');
             exit;
@@ -42,7 +51,7 @@ try {
         }
     }
 
-    if ($method === 'POST' && !Csrf::valid($_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+    if ($method === 'POST' && !$isApi && !Csrf::valid($_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
         $errors->show(419, 'Your session expired or the form was tampered with. Go back, refresh and try again.');
     }
 

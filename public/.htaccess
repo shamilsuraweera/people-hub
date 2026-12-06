@@ -1,5 +1,23 @@
 Options -Indexes
 RewriteEngine On
+
+# Never serve dotfiles (.env, .git) even if the document root is misconfigured
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# Pass the Authorization header through to PHP (the REST API uses bearer tokens)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
+
+<IfModule mod_headers.c>
+  # Static assets are cache-busted with ?v=<mtime> in the HTML, so they can be cached hard.
+  <FilesMatch "\.(css|js|svg|woff2|png|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json
+</IfModule>

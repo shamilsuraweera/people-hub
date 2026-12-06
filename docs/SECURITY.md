@@ -20,6 +20,9 @@
 | CSV exports | Cells starting with `= + - @` are neutralised against formula injection | `EmployeeController::csvSafe` |
 | CSV imports | `.csv` only, ≤ 2 MB, parsed from the temp file and never stored | controllers |
 | Secrets | `.env` is git-ignored; DB password reaches `mysqldump` through `MYSQL_PWD`, not argv | `bin/backup.sh` |
-| Backups | Gzip integrity-checked, mode 600, 14-day retention, restore round-trip verified manually (row counts compared) | `bin/backup.sh` |
+| Password reset by email | 256-bit single-use token stored only as SHA-256, 60-minute expiry, 3 requests per account per hour, identical response for unknown accounts, links built from `APP_URL` (not the Host header), a reset kills sibling links, API tokens and lockouts, and a "password changed" notice is emailed | `PasswordResetService`, `Mailer` |
+| Mail | Queued in the database so a mail outage never breaks a request; subjects and names are stripped of CR/LF (header injection); disabled users are never emailed | `Mailer` |
+| Operations | Public `/health` is stateless and reveals only ok/fail; detailed status needs the `users.manage` permission; `.htaccess` blocks dotfiles; HSTS is sent over HTTPS | `HealthService`, `public/.htaccess` |
+| Backups | Gzip integrity-checked, mode 600, 14-day retention, optional off-box copy, restore round-trip automated by `bin/verify-backup.sh` (every table must exist; row counts compared) | `bin/backup.sh`, `bin/verify-backup.sh` |
 
-Known gaps (deliberate, for scope): no MFA; no per-token rate limiting (do it at Cloudflare/Apache); password reset is admin-initiated (a self-service email link needs SMTP, not built); changing a password does not end the user's other active sessions; uploaded files are not virus-scanned.
+Known gaps (deliberate, for scope): no MFA; no per-token rate limiting (do it at Cloudflare/Apache); changing a password does not end the user's other active sessions; uploaded files are not virus-scanned.

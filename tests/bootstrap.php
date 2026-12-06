@@ -19,8 +19,10 @@ foreach (DB::all('SHOW TABLES') as $row) {
 $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
 $files = glob(__DIR__ . '/../database/migrations/*.sql');
 sort($files);
+$pdo->exec('CREATE TABLE migrations (name VARCHAR(100) PRIMARY KEY, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB');
 foreach ($files as $f) {
     $pdo->exec(file_get_contents($f));
+    DB::insert('migrations', ['name' => basename($f)]); // same bookkeeping as bin/migrate.php
 }
 
 // Tests never write mail.log or touch SMTP; individual tests install a recording transport when they assert on mail.

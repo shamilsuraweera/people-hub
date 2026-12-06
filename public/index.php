@@ -10,6 +10,9 @@ ini_set('display_errors', '0');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
+if (($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') {
+    header('Strict-Transport-Security: max-age=31536000'); // browsers ignore this over plain HTTP, so a spoofed header cannot hurt
+}
 header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:");
 
 final class ErrorPage extends Controller
@@ -18,9 +21,10 @@ final class ErrorPage extends Controller
 }
 
 try {
-    $isApi = str_starts_with(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/api/');
-    if ($isApi) {
-        $_SESSION = []; // stateless: no session cookie, identity comes from the bearer token
+    $reqPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '';
+    $isApi = str_starts_with($reqPath, '/api/');
+    if ($isApi || $reqPath === '/health') {
+        $_SESSION = []; // stateless: no session cookie (API: identity comes from the bearer token; /health: uptime probes)
     } else {
         Session::start();
     }

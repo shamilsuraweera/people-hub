@@ -1,10 +1,11 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController, HolidayController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController, HolidayController, HealthController};
 
 /** @var App\Core\Router $router */
 
+$router->get('/health', [HealthController::class, 'probe']);
 $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/forgot', [AuthController::class, 'showForgot']);
@@ -106,6 +107,7 @@ $router->post('/users/{id}', [UserController::class, 'update'], ['auth', 'can:us
 $router->post('/users/{id}/reset-password', [UserController::class, 'resetPassword'], ['auth', 'can:users.manage']);
 
 // Audit
+$router->get('/admin/status', [HealthController::class, 'status'], ['auth', 'can:users.manage']);
 $router->get('/audit', [AuditController::class, 'index'], ['auth', 'can:audit.view']);
 
 // Holidays (calendar visible to everyone, edits need holidays.manage)

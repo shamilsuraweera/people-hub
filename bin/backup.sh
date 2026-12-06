@@ -3,7 +3,7 @@
 # Credentials come from .env and are passed via MYSQL_PWD (never on the command line).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-set -a; source <(grep -E '^(DB_HOST|DB_PORT|DB_NAME|DB_USER|DB_PASS)=' "$ROOT/.env"); set +a
+set -a; source <(grep -E '^(DB_HOST|DB_PORT|DB_NAME|DB_USER|DB_PASS|BACKUP_COPY_TO)=' "$ROOT/.env"); set +a
 DEST="${BACKUP_DIR:-$ROOT/storage/backups}"
 KEEP_DAYS="${BACKUP_RETENTION_DAYS:-14}"
 DUMP="$(command -v mariadb-dump || command -v mysqldump)"
@@ -16,4 +16,10 @@ gzip -t "$FILE.partial"          # refuse to keep a corrupt archive
 mv "$FILE.partial" "$FILE"
 chmod 600 "$FILE"
 find "$DEST" -name "${DB_NAME}-*.sql.gz" -mtime +"$KEEP_DAYS" -delete
+# Optional off-box copy (mounted share, synced folder): BACKUP_COPY_TO=/mnt/offsite/peoplehub
+if [[ -n "${BACKUP_COPY_TO:-}" ]]; then
+  mkdir -p "$BACKUP_COPY_TO" && cp -p "$FILE" "$BACKUP_COPY_TO/" || { echo "OFFSITE COPY FAILED to $BACKUP_COPY_TO" >&2; exit 3; }
+  find "$BACKUP_COPY_TO" -name "${DB_NAME}-*.sql.gz" -mtime +"$KEEP_DAYS" -delete
+  echo "Copied to $BACKUP_COPY_TO"
+fi
 echo "Backup written: $FILE ($(du -h "$FILE" | cut -f1))"

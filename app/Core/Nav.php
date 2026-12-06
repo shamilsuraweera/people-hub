@@ -43,6 +43,7 @@ final class Nav
             ['title' => 'Admin', 'items' => [
                 self::item('/users', 'Users', 'person_lock', 'users.manage'),
                 self::item('/audit', 'Audit log', 'history', 'audit.view'),
+                self::item('/admin/status', 'System status', 'data_line', 'users.manage'),
             ]],
             ['title' => 'Account', 'items' => [
                 self::item('/account/password', 'Password', 'lock_closed'),

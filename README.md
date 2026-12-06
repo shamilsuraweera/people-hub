@@ -43,7 +43,7 @@ A nice walkthrough: sign in as **employee** → request leave → sign in as **m
 ## Tests
 
 ```bash
-composer test        # PHPUnit: 93 tests against the separate DB_NAME_TEST database
+composer test        # PHPUnit: 135 tests against the separate DB_NAME_TEST database
 ```
 Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) document upload validation, manual attendance corrections and absence counting, and the holiday calendar.
 
@@ -63,6 +63,10 @@ Node is only needed to regenerate the icon sprite and fonts (`npm run build:icon
 - **Queue, not inline sends.** Every in-app notification (leave submitted/decided, reminders, "your payslip is available" when a run is approved) is also emailed, through a `mail_queue` table, so a slow mail server never slows a request. Messages retry up to 5 times, then show as `failed`. Users can opt out of notification emails under Account > Password; security emails are always sent.
 - **Transports.** `MAIL_TRANSPORT=log` (default) writes to `storage/logs/mail.log` and needs no server, which is ideal for demos. `MAIL_TRANSPORT=smtp` uses PHPMailer with `MAIL_HOST/PORT/ENCRYPTION/USER/PASS/FROM` from `.env`; schedule `php bin/send_mail.php` every minute (cron, or Windows Task Scheduler), or set `MAIL_SYNC=true` to send during the request.
 - **Forgot password** (`/forgot`): the same response whether or not the account exists; 3 requests per account per hour; the emailed link carries a 256-bit random token that is stored only as a SHA-256 hash, works once, expires in 60 minutes, and dies if another reset succeeds. A successful reset applies the password policy, revokes API tokens, lifts any login lockout, and sends a "your password was changed" notice. Links are built from `APP_URL`, never from the request's Host header.
+
+## Operations
+
+`GET /health` is a stateless probe for uptime monitors (`{"status":"ok"}` or 503; no detail leaks). **Admin → System status** and `php bin/healthcheck.php` (exit 0/1/2) add backup age, stuck email, risky production config, PHP extensions, disk space and recent errors. `bin/install-tasks.ps1` registers the scheduled jobs on Windows (backup, email delivery, reminders, health check, leave accrual); `bin/backup.*` optionally copies each backup off-box, `bin/restore.ps1` / `bin/restore.sh` restore, and `bin/verify-backup.sh` proves a backup restores. The full XAMPP + Cloudflare Tunnel guide and go-live checklist is in [docs/xampp-windows-deploy.md](docs/xampp-windows-deploy.md); security design is in [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Layout
 

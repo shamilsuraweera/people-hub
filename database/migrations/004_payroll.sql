@@ -1,0 +1,44 @@
+CREATE TABLE salary_components (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  employee_id INT UNSIGNED NOT NULL,
+  type ENUM('allowance','deduction') NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE apit_slabs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  lower DECIMAL(12,2) NOT NULL,
+  upper DECIMAL(12,2) NULL,
+  rate DECIMAL(5,2) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE payroll_runs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  period CHAR(7) NOT NULL UNIQUE,
+  status ENUM('draft','approved','locked') NOT NULL DEFAULT 'draft',
+  created_by INT UNSIGNED NULL,
+  approved_by INT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE payslips (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  run_id INT UNSIGNED NOT NULL,
+  employee_id INT UNSIGNED NOT NULL,
+  basic DECIMAL(12,2) NOT NULL,
+  allowances DECIMAL(12,2) NOT NULL DEFAULT 0,
+  no_pay_days DECIMAL(5,1) NOT NULL DEFAULT 0,
+  no_pay_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+  gross DECIMAL(12,2) NOT NULL,
+  epf_employee DECIMAL(12,2) NOT NULL,
+  epf_employer DECIMAL(12,2) NOT NULL,
+  etf_employer DECIMAL(12,2) NOT NULL,
+  apit DECIMAL(12,2) NOT NULL DEFAULT 0,
+  other_deductions DECIMAL(12,2) NOT NULL DEFAULT 0,
+  net DECIMAL(12,2) NOT NULL,
+  UNIQUE KEY uq_slip (run_id, employee_id),
+  FOREIGN KEY (run_id) REFERENCES payroll_runs(id) ON DELETE CASCADE,
+  FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

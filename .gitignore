@@ -1,0 +1,8 @@
+/vendor/
+.env
+/storage/uploads/*
+/storage/backups/*
+/storage/logs/*
+!/storage/**/.gitkeep
+.phpunit.cache/
+.phpunit.result.cache

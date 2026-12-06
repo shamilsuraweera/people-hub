@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController};
 
 /** @var App\Core\Router $router */
 
@@ -22,3 +22,16 @@ $router->get('/employees/import/template', [EmployeeController::class, 'importTe
 $router->get('/employees/{id}', [EmployeeController::class, 'show'], ['auth']);
 $router->get('/employees/{id}/edit', [EmployeeController::class, 'edit'], ['auth', 'can:employees.manage']);
 $router->post('/employees/{id}', [EmployeeController::class, 'update'], ['auth', 'can:employees.manage']);
+
+// Leave
+$router->get('/leave', [LeaveController::class, 'index'], ['auth', 'can:leave.request']);
+$router->get('/leave/new', [LeaveController::class, 'create'], ['auth', 'can:leave.request']);
+$router->post('/leave', [LeaveController::class, 'store'], ['auth', 'can:leave.request']);
+$router->get('/leave/approvals', [LeaveController::class, 'approvals'], ['auth']);
+$router->post('/leave/{id}/cancel', [LeaveController::class, 'cancel'], ['auth', 'can:leave.request']);
+$router->post('/leave/{id}/decide', [LeaveController::class, 'decide'], ['auth']);
+
+// Notifications
+$router->get('/notifications', [NotificationController::class, 'index'], ['auth']);
+$router->post('/notifications/read', [NotificationController::class, 'readAll'], ['auth']);
+$router->get('/notifications/{id}/open', [NotificationController::class, 'open'], ['auth']);

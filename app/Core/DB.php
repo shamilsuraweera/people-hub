@@ -77,17 +77,24 @@ final class DB
         return self::run("UPDATE `$table` SET $set WHERE $where", [...array_values($data), ...$whereParams])->rowCount();
     }
 
+    private static int $depth = 0;
+
+    /** Run $fn atomically. Nested calls use savepoints, so callers can compose safely. */
     public static function transaction(callable $fn): mixed
     {
         $pdo = self::pdo();
-        $pdo->beginTransaction();
+        $nested = $pdo->inTransaction();
+        $sp = 'sp_' . (++self::$depth);
+        $nested ? $pdo->exec("SAVEPOINT $sp") : $pdo->beginTransaction();
         try {
             $r = $fn();
-            $pdo->commit();
+            $nested ? $pdo->exec("RELEASE SAVEPOINT $sp") : $pdo->commit();
             return $r;
         } catch (\Throwable $e) {
-            $pdo->rollBack();
+            $nested ? $pdo->exec("ROLLBACK TO SAVEPOINT $sp") : $pdo->rollBack();
             throw $e;
+        } finally {
+            self::$depth--;
         }
     }
 }

@@ -54,3 +54,7 @@ body.guest{display:grid;place-items:center;padding:1rem}
   .navtoggle:checked~.sidebar{transform:none}.burger{display:block}
   .grid-form{grid-template-columns:1fr}.bar-row{grid-template-columns:100px 1fr 24px}
 }
+.bell{position:relative;font-size:1.15rem;text-decoration:none}.bell b{position:absolute;top:-6px;right:-10px;background:var(--bad);color:#fff;border-radius:99px;font-size:.65rem;padding:0 .35rem}
+.inline-form{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}.inline-form input{width:150px}
+.note{margin:.2rem 0;padding:.5rem 0;border-bottom:1px solid var(--line)}.note:last-child{border:0}
+label.check{flex-direction:row;align-items:center;gap:.5rem}label.check input{width:auto}

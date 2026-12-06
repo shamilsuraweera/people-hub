@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController};
+use App\Controllers\{AuthController, DashboardController, EmployeeController, LeaveController, NotificationController, AttendanceController, PayrollController, OnboardingController, ReportController, ApiController, TokenController, UserController, AccountController, AuditController, DocumentController, HolidayController};
 
 /** @var App\Core\Router $router */
 
@@ -43,6 +43,9 @@ $router->get('/notifications/{id}/open', [NotificationController::class, 'open']
 $router->get('/attendance', [AttendanceController::class, 'index'], ['auth']);
 $router->post('/attendance/clock', [AttendanceController::class, 'clock'], ['auth']);
 $router->get('/attendance/import', [AttendanceController::class, 'importForm'], ['auth', 'can:attendance.manage']);
+$router->get('/attendance/employee/{id}', [AttendanceController::class, 'employee'], ['auth', 'can:attendance.view']);
+$router->post('/attendance/employee/{id}', [AttendanceController::class, 'save'], ['auth', 'can:attendance.manage']);
+$router->post('/attendance/{id}/delete', [AttendanceController::class, 'deleteRecord'], ['auth', 'can:attendance.manage']);
 $router->post('/attendance/import', [AttendanceController::class, 'import'], ['auth', 'can:attendance.manage']);
 
 // Payroll
@@ -96,3 +99,9 @@ $router->post('/users/{id}/reset-password', [UserController::class, 'resetPasswo
 
 // Audit
 $router->get('/audit', [AuditController::class, 'index'], ['auth', 'can:audit.view']);
+
+// Holidays (calendar visible to everyone, edits need holidays.manage)
+$router->get('/holidays', [HolidayController::class, 'index'], ['auth']);
+$router->post('/holidays', [HolidayController::class, 'store'], ['auth', 'can:holidays.manage']);
+$router->post('/holidays/import', [HolidayController::class, 'import'], ['auth', 'can:holidays.manage']);
+$router->post('/holidays/{id}/delete', [HolidayController::class, 'delete'], ['auth', 'can:holidays.manage']);

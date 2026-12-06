@@ -8,7 +8,8 @@ A compact in-house **HRMS** built with plain PHP 8 and MariaDB: employees, onboa
 |---|---|
 | **Employees** | CRUD, live AJAX search and filters, CSV import with per-line validation report, CSV export (formula-injection safe), pay components (allowances/deductions) |
 | **Onboarding** | Template checklist auto-created for every new hire, tasks assigned to HR / manager / employee / admin with due dates, notifications and progress bars |
-| **Attendance** | Clock in/out, late and short-day rules (09:00 start, 15 min grace, 8 h), CSV import from biometric exports, monthly summary |
+| **Attendance** | Clock in/out, late and short-day rules (09:00 start, 15 min grace, 8 h), CSV import from biometric exports, monthly summary with an unexplained-absence count; HR can add, correct or delete a day with a mandatory reason (before/after values audited); months with approved payroll are locked |
+| **Holidays** | Calendar everyone can see (and upcoming holidays on the dashboard); HR adds/removes dates or bulk-loads a CSV. Changes re-count pending leave requests that cover the date, never approved ones, and are blocked in payroll-locked months |
 | **Leave** | Employee → manager → HR approval, working-day maths (weekends and holidays excluded, half days), balance reservation, overlap and balance checks, in-app notifications, optional Slack/Teams webhook |
 | **Payroll** | Monthly run from salary + allowances − no-pay days; EPF 8/12 %, ETF 3 %, APIT slabs; four-eyes approval; lock; PDF payslips; bank-transfer CSV |
 | **Reports** | Headcount, hires vs exits, attrition, leave utilisation, payroll cost; Excel export; salary data restricted to payroll managers |
@@ -42,9 +43,9 @@ A nice walkthrough: sign in as **employee** → request leave → sign in as **m
 ## Tests
 
 ```bash
-composer test        # PHPUnit: 69 tests against the separate DB_NAME_TEST database
+composer test        # PHPUnit: 83 tests against the separate DB_NAME_TEST database
 ```
-Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) and document upload validation.
+Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) document upload validation, manual attendance corrections and absence counting, and the holiday calendar.
 
 ## Layout
 

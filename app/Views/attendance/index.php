@@ -21,7 +21,7 @@
 <?php endif; ?>
 <?php if ($team): ?>
 <h2 style="margin-top:1.5rem">Everyone — <?= e($period) ?></h2>
-<div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Days present</th><th>Late</th><th>Short</th><th>Hours</th></tr></thead><tbody>
-<?php foreach ($team as $t): ?><tr><td><?= e($t['emp_no']) ?></td><td><?= e($t['name']) ?></td><td><?= (int) $t['days_present'] ?></td><td><?= (int) $t['late'] ?></td><td><?= (int) $t['short'] ?></td><td><?= e($t['hours']) ?></td></tr><?php endforeach; ?>
+<div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Days present</th><th>Late</th><th>Short</th><th>Absent</th><th>Hours</th></tr></thead><tbody>
+<?php foreach ($team as $t): ?><tr><td><?= e($t['emp_no']) ?></td><td><a href="/attendance/employee/<?= (int) $t['id'] ?>?period=<?= e($period) ?>"><?= e($t['name']) ?></a></td><td><?= (int) $t['days_present'] ?></td><td><?= (int) $t['late'] ?></td><td><?= (int) $t['short'] ?></td><td class="<?= ($absent[$t['id']] ?? 0) > 0 ? 'late' : '' ?>"><?= (int) ($absent[$t['id']] ?? 0) ?></td><td><?= e($t['hours']) ?></td></tr><?php endforeach; ?>
 </tbody></table></div>
 <?php endif; ?>

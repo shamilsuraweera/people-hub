@@ -14,6 +14,7 @@
 | Access control | Role → permission table checked by route middleware *and* by row-level rules in controllers/services (own record, own team, own payslip) | `routes.php`, controllers |
 | Segregation of duties | Payroll creator cannot approve the same run; users cannot decide their own leave | `PayrollService::approve`, `LeaveService::decide` |
 | Data integrity | Transactions with row locks for approvals; unique constraints; payroll runs lock after approval | `LeaveService`, `PayrollService` |
+| Change control | Manual attendance edits and deletions require a reason and log before/after values; attendance and holiday changes are refused for any month whose payroll is approved or locked | `AttendanceService`, `HolidayService`, `PayrollService::periodLocked` |
 | Audit | Logins, creates/updates, approvals, exports and payslip downloads are logged with user and IP | `app/Core/Audit.php` |
 | API tokens | 192-bit random, stored as SHA-256, shown once, revocable, tied to user's live permissions | `app/Core/ApiAuth.php` |
 | CSV exports | Cells starting with `= + - @` are neutralised against formula injection | `EmployeeController::csvSafe` |

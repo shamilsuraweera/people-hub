@@ -73,6 +73,7 @@ final class AttendanceService
             $in = $r['clock_in'] !== '' ? substr($r['clock_in'] . ':00', 0, 8) : null;
             $out = $r['clock_out'] !== '' ? substr($r['clock_out'] . ':00', 0, 8) : null;
             if ($in && $out && $out <= $in) { $errors[] = ['line' => $line, 'msg' => 'Clock-out must be after clock-in.']; continue; }
+            if (PayrollService::periodLocked(substr($r['date'], 0, 7))) { $errors[] = ['line' => $line, 'msg' => 'Payroll for ' . substr($r['date'], 0, 7) . ' is already approved; attendance is locked.']; continue; }
             $c = self::classify($in, $out);
             DB::run(
                 'INSERT INTO attendance (employee_id,work_date,clock_in,clock_out,hours,status,source) VALUES (?,?,?,?,?,?,"import")
@@ -102,5 +103,129 @@ final class AttendanceService
              WHERE e.status IN ('active','probation') $filter GROUP BY e.id ORDER BY e.emp_no",
             $params
         );
+    }
+
+    /**
+     * Create or correct a day's record by hand (HR). A reason is mandatory and the before/after values go to the audit log.
+     * @return array{id?:int,error?:string}
+     */
+    public static function saveManual(int $employeeId, string $date, ?string $in, ?string $out, bool $absent, string $reason, ?int $userId): array
+    {
+        $emp = DB::one('SELECT hire_date, exit_date FROM employees WHERE id=?', [$employeeId]);
+        if (!$emp) {
+            return ['error' => 'Employee not found.'];
+        }
+        if (!\App\Core\Validator::isDate($date)) {
+            return ['error' => 'Enter a valid date.'];
+        }
+        if ($date > date('Y-m-d')) {
+            return ['error' => 'You cannot record attendance for a future date.'];
+        }
+        if ($date < $emp['hire_date'] || ($emp['exit_date'] && $date > $emp['exit_date'])) {
+            return ['error' => 'The date is outside this employee\'s period of employment.'];
+        }
+        $reason = trim($reason);
+        if ($reason === '' || mb_strlen($reason) > 255) {
+            return ['error' => 'A reason for the change is required (max 255 characters).'];
+        }
+        if (PayrollService::periodLocked(substr($date, 0, 7))) {
+            return ['error' => 'Payroll for ' . substr($date, 0, 7) . ' is already approved; attendance is locked.'];
+        }
+        $norm = static function (?string $t): string|false|null {
+            $t = trim((string) $t);
+            if ($t === '') {
+                return null;
+            }
+            return preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $t) ? substr($t . ':00', 0, 8) : false;
+        };
+        $in = $absent ? null : $norm($in);
+        $out = $absent ? null : $norm($out);
+        if ($in === false || $out === false) {
+            return ['error' => 'Times must look like 09:05.'];
+        }
+        if (!$absent && $in === null) {
+            return ['error' => 'Enter a clock-in time, or tick "absent".'];
+        }
+        if ($in && $out && $out <= $in) {
+            return ['error' => 'Clock-out must be after clock-in.'];
+        }
+        $c = self::classify($in, $out);
+        $before = DB::one('SELECT id, clock_in, clock_out, status FROM attendance WHERE employee_id=? AND work_date=?', [$employeeId, $date]);
+        DB::run(
+            'INSERT INTO attendance (employee_id,work_date,clock_in,clock_out,hours,status,source) VALUES (?,?,?,?,?,?,"manual")
+             ON DUPLICATE KEY UPDATE clock_in=VALUES(clock_in),clock_out=VALUES(clock_out),hours=VALUES(hours),status=VALUES(status),source="manual"',
+            [$employeeId, $date, $in, $out, $c['hours'], $c['status']]
+        );
+        $id = (int) DB::value('SELECT id FROM attendance WHERE employee_id=? AND work_date=?', [$employeeId, $date]);
+        \App\Core\Audit::log($before ? 'update' : 'create', 'attendance', $id, [
+            'employee_id' => $employeeId, 'date' => $date, 'reason' => $reason,
+            'before' => $before ? ['in' => $before['clock_in'], 'out' => $before['clock_out'], 'status' => $before['status']] : null,
+            'after' => ['in' => $in, 'out' => $out, 'status' => $c['status']],
+        ]);
+        return ['id' => $id];
+    }
+
+    /** @return string|null error */
+    public static function deleteRecord(int $id, string $reason): ?string
+    {
+        $r = DB::one('SELECT * FROM attendance WHERE id=?', [$id]);
+        if (!$r) {
+            return 'Record not found.';
+        }
+        if (trim($reason) === '') {
+            return 'A reason is required to delete a record.';
+        }
+        if (PayrollService::periodLocked(substr($r['work_date'], 0, 7))) {
+            return 'Payroll for ' . substr($r['work_date'], 0, 7) . ' is already approved; attendance is locked.';
+        }
+        DB::run('DELETE FROM attendance WHERE id=?', [$id]);
+        \App\Core\Audit::log('delete', 'attendance', $id, ['employee_id' => (int) $r['employee_id'], 'date' => $r['work_date'], 'reason' => mb_substr(trim($reason), 0, 255)]);
+        return null;
+    }
+
+    /**
+     * Unexplained absences per employee for a month: working days (no weekend/holiday) from hire date up to yesterday
+     * that have neither an attendance record showing presence nor an approved leave covering them.
+     * Half-day leave covers the whole day for this purpose.
+     * @return array<int,int> employee id => days
+     */
+    public static function absentDays(string $period): array
+    {
+        $first = $period . '-01';
+        $end = min(date('Y-m-t', strtotime($first)), date('Y-m-d', strtotime('yesterday')));
+        if ($end < $first) {
+            return [];
+        }
+        $holidays = LeaveService::holidaysBetween($first, $end);
+        $days = [];
+        for ($d = new \DateTimeImmutable($first); $d->format('Y-m-d') <= $end; $d = $d->modify('+1 day')) {
+            if ((int) $d->format('N') < 6 && !in_array($d->format('Y-m-d'), $holidays, true)) {
+                $days[] = $d->format('Y-m-d');
+            }
+        }
+        $present = [];
+        foreach (DB::all("SELECT employee_id, work_date FROM attendance WHERE work_date BETWEEN ? AND ? AND status IN ('present','late','short')", [$first, $end]) as $r) {
+            $present[$r['employee_id']][$r['work_date']] = true;
+        }
+        $covered = [];
+        foreach (DB::all("SELECT employee_id, start_date, end_date FROM leave_requests WHERE status='approved' AND start_date<=? AND end_date>=?", [$end, $first]) as $r) {
+            for ($d = new \DateTimeImmutable(max($r['start_date'], $first)); $d->format('Y-m-d') <= min($r['end_date'], $end); $d = $d->modify('+1 day')) {
+                $covered[$r['employee_id']][$d->format('Y-m-d')] = true;
+            }
+        }
+        $out = [];
+        foreach (DB::all("SELECT id, hire_date, exit_date FROM employees WHERE status IN ('active','probation')") as $e) {
+            $n = 0;
+            foreach ($days as $day) {
+                if ($day < $e['hire_date'] || ($e['exit_date'] && $day > $e['exit_date'])) {
+                    continue;
+                }
+                if (!isset($present[$e['id']][$day]) && !isset($covered[$e['id']][$day])) {
+                    $n++;
+                }
+            }
+            $out[(int) $e['id']] = $n;
+        }
+        return $out;
     }
 }

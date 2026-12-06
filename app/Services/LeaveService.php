@@ -177,4 +177,27 @@ final class LeaveService
         $n = DB::update('leave_requests', ['status' => 'cancelled'], "id=? AND employee_id=? AND status IN ('pending_manager','pending_hr')", [$requestId, $employeeId]);
         return $n > 0;
     }
+
+    /**
+     * After a holiday is added or removed, re-count the days of requests that are still awaiting a decision
+     * and cover that date. Approved requests are never touched (their balance has already been deducted).
+     * A request that would drop to zero days is left unchanged for the approver to reject.
+     * @return int number of requests updated
+     */
+    public static function recalcPending(string $date): int
+    {
+        $n = 0;
+        foreach (DB::all(
+            "SELECT id, start_date, end_date, half_day, days FROM leave_requests
+             WHERE status IN ('pending_manager','pending_hr') AND start_date<=? AND end_date>=?",
+            [$date, $date]
+        ) as $r) {
+            $days = self::workingDays($r['start_date'], $r['end_date'], self::holidaysBetween($r['start_date'], $r['end_date']), (bool) $r['half_day']);
+            if ($days > 0 && abs($days - (float) $r['days']) > 0.001) {
+                DB::update('leave_requests', ['days' => $days], 'id=?', [$r['id']]);
+                $n++;
+            }
+        }
+        return $n;
+    }
 }

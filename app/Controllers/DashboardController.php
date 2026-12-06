@@ -25,6 +25,7 @@ final class DashboardController extends Controller
             'stats' => $stats,
             'byDept' => $byDept,
             'showStats' => can('employees.view'),
+            'holidays' => \App\Services\HolidayService::upcoming(3),
         ]);
     }
 }

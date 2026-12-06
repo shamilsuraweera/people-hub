@@ -116,6 +116,12 @@ final class PayrollService
         });
     }
 
+    /** True when payroll for 'YYYY-MM' has been approved or locked: inputs for that month must no longer change. */
+    public static function periodLocked(string $period): bool
+    {
+        return (bool) DB::value("SELECT 1 FROM payroll_runs WHERE period=? AND status IN ('approved','locked')", [$period]);
+    }
+
     /** Segregation of duties: whoever generated the run cannot approve it. */
     public static function approve(int $runId, int $userId): ?string
     {

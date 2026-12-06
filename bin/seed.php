@@ -23,17 +23,18 @@ $perms = [
     'onboarding.manage' => 'Manage onboarding',
     'users.manage' => 'Manage users and API tokens',
     'audit.view' => 'View audit log',
+    'holidays.manage' => 'Manage the holiday calendar',
 ];
 $grants = [
     'admin' => array_keys($perms),
-    'hr' => ['employees.view', 'employees.manage', 'leave.request', 'leave.manage', 'attendance.view', 'attendance.manage', 'payroll.manage', 'reports.view', 'onboarding.manage'],
+    'hr' => ['employees.view', 'employees.manage', 'leave.request', 'leave.manage', 'attendance.view', 'attendance.manage', 'payroll.manage', 'reports.view', 'onboarding.manage', 'holidays.manage'],
     'manager' => ['employees.view', 'leave.request', 'leave.approve', 'attendance.view', 'reports.view'],
     'employee' => ['leave.request'],
 ];
 
 $roleId = $permId = [];
 foreach ($roles as $n => $l) { $roleId[$n] = DB::insert('roles', ['name' => $n, 'label' => $l]); }
-foreach ($perms as $c => $l) { $permId[$c] = DB::insert('permissions', ['code' => $c, 'label' => $l]); }
+foreach ($perms as $c => $l) { $permId[$c] = (int) (DB::value('SELECT id FROM permissions WHERE code=?', [$c]) ?? DB::insert('permissions', ['code' => $c, 'label' => $l])); }
 foreach ($grants as $r => $list) {
     foreach ($list as $c) { DB::insert('role_permissions', ['role_id' => $roleId[$r], 'permission_id' => $permId[$c]]); }
 }

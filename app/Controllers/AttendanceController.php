@@ -15,7 +15,8 @@ final class AttendanceController extends Controller
         $mine = $emp ? DB::all("SELECT * FROM attendance WHERE employee_id=? AND DATE_FORMAT(work_date,'%Y-%m')=? ORDER BY work_date DESC", [$emp, $period]) : [];
         $today = $emp ? DB::one('SELECT * FROM attendance WHERE employee_id=? AND work_date=CURDATE()', [$emp]) : null;
         $team = can('attendance.view') ? AttendanceService::monthSummary($period) : [];
-        $this->view('attendance/index', ['mine' => $mine, 'today' => $today, 'team' => $team, 'period' => $period, 'hasEmp' => (bool) $emp]);
+        $absent = $team ? AttendanceService::absentDays($period) : [];
+        $this->view('attendance/index', ['mine' => $mine, 'today' => $today, 'team' => $team, 'absent' => $absent, 'period' => $period, 'hasEmp' => (bool) $emp]);
     }
 
     public function clock(): void
@@ -42,6 +43,39 @@ final class AttendanceController extends Controller
         Audit::log('import', 'attendance', null, ['imported' => $res['imported'], 'rejected' => count($res['errors'])]);
         $_SESSION['att_report'] = $res;
         $this->redirect('/attendance/import');
+    }
+
+    /** One employee's month with the manual add/correct form (view: attendance.view, change: attendance.manage). */
+    public function employee(string $id): void
+    {
+        $emp = DB::one("SELECT id, emp_no, CONCAT(first_name,' ',last_name) AS name, hire_date FROM employees WHERE id=?", [(int) $id]) ?? $this->abort(404, 'Employee not found.');
+        $period = $this->period();
+        $records = DB::all("SELECT * FROM attendance WHERE employee_id=? AND DATE_FORMAT(work_date,'%Y-%m')=? ORDER BY work_date DESC", [$emp['id'], $period]);
+        $date = Validator::isDate((string) ($_GET['date'] ?? '')) ? $_GET['date'] : '';
+        $edit = $date ? DB::one('SELECT * FROM attendance WHERE employee_id=? AND work_date=?', [$emp['id'], $date]) : null;
+        $this->view('attendance/employee', [
+            'emp' => $emp, 'period' => $period, 'records' => $records, 'date' => $date, 'edit' => $edit,
+            'locked' => \App\Services\PayrollService::periodLocked($period),
+            'absent' => AttendanceService::absentDays($period)[(int) $emp['id']] ?? 0,
+        ]);
+    }
+
+    public function save(string $id): void
+    {
+        $date = (string) ($_POST['work_date'] ?? '');
+        $res = AttendanceService::saveManual(
+            (int) $id, $date, $_POST['clock_in'] ?? null, $_POST['clock_out'] ?? null, !empty($_POST['absent']), (string) ($_POST['reason'] ?? ''), Auth::id()
+        );
+        flash(isset($res['error']) ? 'error' : 'success', $res['error'] ?? 'Attendance saved.');
+        $this->redirect("/attendance/employee/$id?period=" . (Validator::isDate($date) ? substr($date, 0, 7) : date('Y-m')) . (isset($res['error']) && Validator::isDate($date) ? "&date=$date" : ''));
+    }
+
+    public function deleteRecord(string $id): void
+    {
+        $r = DB::one('SELECT employee_id, work_date FROM attendance WHERE id=?', [(int) $id]) ?? $this->abort(404, 'Record not found.');
+        $err = AttendanceService::deleteRecord((int) $id, (string) ($_POST['reason'] ?? ''));
+        flash($err ? 'error' : 'success', $err ?? 'Record deleted.');
+        $this->redirect('/attendance/employee/' . (int) $r['employee_id'] . '?period=' . substr($r['work_date'], 0, 7));
     }
 
     private function period(): string

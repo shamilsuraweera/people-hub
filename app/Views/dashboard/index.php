@@ -1,5 +1,6 @@
 <?php $title = 'Dashboard'; ?>
 <h1>Welcome, <?= e(explode(' ', $user['name'])[0]) ?></h1>
+<?php if ($holidays): ?><p class="muted">Upcoming holidays: <?php foreach ($holidays as $i => $h): ?><?= $i ? ' · ' : '' ?><strong><?= e(date('D j M', strtotime($h['holiday_date']))) ?></strong> <?= e($h['name']) ?><?php endforeach; ?></p><?php endif; ?>
 <?php if ($showStats): ?>
 <div class="cards">
   <div class="card"><span class="k">Headcount</span><span class="v"><?= $stats['headcount'] ?></span></div>

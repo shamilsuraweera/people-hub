@@ -7,6 +7,7 @@ $nav = [
     ['/employees', 'Employees', 'employees.view'],
     ['/leave/approvals', 'Leave approvals', 'leave.approve'],
     ['/attendance', 'Attendance', null],
+    ['/holidays', 'Holidays', null],
     ['/onboarding', 'Onboarding', null],
     ['/payroll', 'Payroll', 'payroll.manage'],
     ['/reports', 'Reports', 'reports.view'],

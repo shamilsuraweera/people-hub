@@ -56,7 +56,7 @@ final class AttendanceController extends Controller
         $this->view('attendance/employee', [
             'emp' => $emp, 'period' => $period, 'records' => $records, 'date' => $date, 'edit' => $edit,
             'locked' => \App\Services\PayrollService::periodLocked($period),
-            'absent' => AttendanceService::absentDays($period)[(int) $emp['id']] ?? 0,
+            'absentDates' => AttendanceService::absentDates($period)[(int) $emp['id']] ?? [],
         ]);
     }
 

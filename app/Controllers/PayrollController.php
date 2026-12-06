@@ -20,7 +20,7 @@ final class PayrollController extends Controller
 
     public function generate(): void
     {
-        $res = PayrollService::generate(trim((string) ($_POST['period'] ?? '')), (int) Auth::id());
+        $res = PayrollService::generate(trim((string) ($_POST['period'] ?? '')), (int) Auth::id(), !empty($_POST['include_absences']));
         if (isset($res['error'])) {
             flash('error', $res['error']);
             $this->redirect('/payroll');
@@ -41,7 +41,19 @@ final class PayrollController extends Controller
         foreach (['basic', 'allowances', 'no_pay_amount', 'gross', 'epf_employee', 'epf_employer', 'etf_employer', 'apit', 'other_deductions', 'net'] as $k) {
             $totals[$k] = array_sum(array_column($slips, $k));
         }
-        $this->view('payroll/show', ['run' => $run, 'slips' => $slips, 'totals' => $totals, 'me' => Auth::id()]);
+        $abs = ['days' => 0.0, 'amount' => 0.0, 'people' => 0, 'skipped' => []];
+        if ($run['include_absences']) {
+            foreach ($slips as $sl) {
+                if ($sl['absent_days'] === null) {
+                    $abs['skipped'][] = $sl['name'];
+                } elseif ((float) $sl['absent_days'] > 0) {
+                    $abs['days'] += (float) $sl['absent_days'];
+                    $abs['amount'] += round((float) $sl['basic'] / PayrollService::DAY_BASIS * (float) $sl['absent_days'], 2);
+                    $abs['people']++;
+                }
+            }
+        }
+        $this->view('payroll/show', ['run' => $run, 'slips' => $slips, 'totals' => $totals, 'me' => Auth::id(), 'abs' => $abs]);
     }
 
     public function approve(string $id): void

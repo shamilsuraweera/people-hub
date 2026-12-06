@@ -4,7 +4,8 @@ $fv = fn($k, $d = '') => e($edit[$k] ?? $d);
 ?>
 <div class="page-head"><h1><?= e($emp['name']) ?> <small class="muted"><?= e($emp['emp_no']) ?></small></h1><a class="btn" href="/attendance?period=<?= e($period) ?>">Back</a></div>
 <form class="filters" method="get"><input type="month" name="period" value="<?= e($period) ?>"><button class="btn">Show</button>
-  <span class="muted" style="align-self:center">Unexplained absences so far: <strong class="<?= $absent ? 'late' : '' ?>"><?= (int) $absent ?></strong></span></form>
+  <span class="muted" style="align-self:center">Unexplained absences so far: <strong class="<?= $absentDates ? 'late' : '' ?>"><?= count($absentDates) ?></strong></span></form>
+<?php if ($absentDates): ?><p class="muted"><small>Unexplained absence dates: <?= e(implode(', ', array_map(fn($d) => date('D j M', strtotime($d)), $absentDates))) ?>. Record attendance or leave for these days to clear them.</small></p><?php endif; ?>
 <?php if ($locked): ?><div class="alert alert-error">Payroll for <?= e($period) ?> is approved, so attendance for this month is locked.</div><?php endif; ?>
 <?php if ($canEdit): ?>
 <form method="post" action="/attendance/employee/<?= (int) $emp['id'] ?>" class="panel grid-form"><?= csrf_field() ?>

@@ -80,23 +80,34 @@ final class PayrollService
         return $total;
     }
 
-    /** @return array{id?:int,error?:string} */
-    public static function generate(string $period, int $userId): array
+    /**
+     * Calculate (or recalculate a draft) payroll for a month.
+     * $includeAbsences deducts unexplained absences as no-pay days; allowed only for completed months, and only for
+     * employees who have attendance data that month (otherwise they are skipped and flagged, not docked).
+     * @return array{id?:int,error?:string}
+     */
+    public static function generate(string $period, int $userId, bool $includeAbsences = false): array
     {
         if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $period)) {
             return ['error' => 'Period must look like 2026-11.'];
         }
-        return DB::transaction(function () use ($period, $userId) {
+        if ($includeAbsences && $period >= date('Y-m')) {
+            return ['error' => 'Absences can only be deducted once the month has ended. Calculate without them, or wait until ' . date('Y-m-01', strtotime('first day of next month')) . '.'];
+        }
+        return DB::transaction(function () use ($period, $userId, $includeAbsences) {
             $run = DB::one('SELECT * FROM payroll_runs WHERE period=? FOR UPDATE', [$period]);
             if ($run && $run['status'] !== 'draft') {
                 return ['error' => "Payroll for $period is {$run['status']} and can no longer be regenerated."];
             }
             if ($run) {
                 DB::run('DELETE FROM payslips WHERE run_id=?', [$run['id']]);
+                DB::update('payroll_runs', ['include_absences' => $includeAbsences ? 1 : 0], 'id=?', [$run['id']]);
                 $runId = (int) $run['id'];
             } else {
-                $runId = DB::insert('payroll_runs', ['period' => $period, 'created_by' => $userId]);
+                $runId = DB::insert('payroll_runs', ['period' => $period, 'created_by' => $userId, 'include_absences' => $includeAbsences ? 1 : 0]);
             }
+            $absent = $includeAbsences ? AttendanceService::absentDays($period) : [];
+            $tracked = $includeAbsences ? AttendanceService::trackedEmployees($period) : [];
             $slabs = DB::all('SELECT lower, upper, rate FROM apit_slabs ORDER BY lower');
             $first = $period . '-01';
             $last = date('Y-m-t', strtotime($first));
@@ -108,10 +119,12 @@ final class PayrollService
             foreach ($emps as $e) {
                 $allow = (float) DB::value("SELECT COALESCE(SUM(amount),0) FROM salary_components WHERE employee_id=? AND type='allowance'", [$e['id']]);
                 $ded = (float) DB::value("SELECT COALESCE(SUM(amount),0) FROM salary_components WHERE employee_id=? AND type='deduction'", [$e['id']]);
-                $noPay = min(self::DAY_BASIS, self::noPayLeaveDays((int) $e['id'], $period) + self::joinerNoPayDays($e['hire_date'], $period));
-                DB::insert('payslips', ['run_id' => $runId, 'employee_id' => $e['id']] + self::calculate((float) $e['basic_salary'], $allow, $ded, $noPay, $slabs));
+                $abs = ($includeAbsences && isset($tracked[(int) $e['id']])) ? (float) ($absent[(int) $e['id']] ?? 0) : null;
+                $noPay = min(self::DAY_BASIS, self::noPayLeaveDays((int) $e['id'], $period) + self::joinerNoPayDays($e['hire_date'], $period) + ($abs ?? 0));
+                DB::insert('payslips', ['run_id' => $runId, 'employee_id' => $e['id'], 'absent_days' => $abs]
+                    + self::calculate((float) $e['basic_salary'], $allow, $ded, $noPay, $slabs));
             }
-            Audit::log('generate', 'payroll_run', $runId, ['period' => $period, 'employees' => count($emps)]);
+            Audit::log('generate', 'payroll_run', $runId, ['period' => $period, 'employees' => count($emps), 'include_absences' => $includeAbsences]);
             return ['id' => $runId];
         });
     }

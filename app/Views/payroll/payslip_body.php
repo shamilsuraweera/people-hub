@@ -4,7 +4,7 @@
 <table>
 <tr><th>Earnings</th><th class="r">LKR</th></tr>
 <tr><td>Basic salary</td><td class="r"><?= money($s['basic']) ?></td></tr>
-<?php if ((float) $s['no_pay_amount'] > 0): ?><tr><td>No-pay deduction (<?= e($s['no_pay_days']) ?> days)</td><td class="r">-<?= money($s['no_pay_amount']) ?></td></tr><?php endif; ?>
+<?php if ((float) $s['no_pay_amount'] > 0): ?><tr><td>No-pay deduction (<?= e($s['no_pay_days']) ?> days<?= (float) ($s['absent_days'] ?? 0) > 0 ? ', of which ' . e($s['absent_days']) . ' unexplained absence' : '' ?>)</td><td class="r">-<?= money($s['no_pay_amount']) ?></td></tr><?php endif; ?>
 <tr><td>Allowances</td><td class="r"><?= money($s['allowances']) ?></td></tr>
 <tr><th>Gross pay</th><th class="r"><?= money($s['gross']) ?></th></tr>
 <tr><th>Deductions</th><th class="r"></th></tr>

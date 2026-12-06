@@ -187,9 +187,9 @@ final class AttendanceService
      * Unexplained absences per employee for a month: working days (no weekend/holiday) from hire date up to yesterday
      * that have neither an attendance record showing presence nor an approved leave covering them.
      * Half-day leave covers the whole day for this purpose.
-     * @return array<int,int> employee id => days
+     * @return array<int,string[]> employee id => dates (Y-m-d)
      */
-    public static function absentDays(string $period): array
+    public static function absentDates(string $period): array
     {
         $first = $period . '-01';
         $end = min(date('Y-m-t', strtotime($first)), date('Y-m-d', strtotime('yesterday')));
@@ -215,16 +215,32 @@ final class AttendanceService
         }
         $out = [];
         foreach (DB::all("SELECT id, hire_date, exit_date FROM employees WHERE status IN ('active','probation')") as $e) {
-            $n = 0;
+            $dates = [];
             foreach ($days as $day) {
                 if ($day < $e['hire_date'] || ($e['exit_date'] && $day > $e['exit_date'])) {
                     continue;
                 }
                 if (!isset($present[$e['id']][$day]) && !isset($covered[$e['id']][$day])) {
-                    $n++;
+                    $dates[] = $day;
                 }
             }
-            $out[(int) $e['id']] = $n;
+            $out[(int) $e['id']] = $dates;
+        }
+        return $out;
+    }
+
+    /** @return array<int,int> employee id => number of unexplained absence days */
+    public static function absentDays(string $period): array
+    {
+        return array_map('count', self::absentDates($period));
+    }
+
+    /** Employees with at least one attendance record in the month (i.e. whose attendance is actually being captured). @return array<int,true> */
+    public static function trackedEmployees(string $period): array
+    {
+        $out = [];
+        foreach (DB::all("SELECT DISTINCT employee_id FROM attendance WHERE DATE_FORMAT(work_date,'%Y-%m')=?", [$period]) as $r) {
+            $out[(int) $r['employee_id']] = true;
         }
         return $out;
     }

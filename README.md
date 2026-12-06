@@ -11,7 +11,7 @@ A compact in-house **HRMS** built with plain PHP 8 and MariaDB: employees, onboa
 | **Attendance** | Clock in/out, late and short-day rules (09:00 start, 15 min grace, 8 h), CSV import from biometric exports, monthly summary with an unexplained-absence count; HR can add, correct or delete a day with a mandatory reason (before/after values audited); months with approved payroll are locked |
 | **Holidays** | Calendar everyone can see (and upcoming holidays on the dashboard); HR adds/removes dates or bulk-loads a CSV. Changes re-count pending leave requests that cover the date, never approved ones, and are blocked in payroll-locked months |
 | **Leave** | Employee → manager → HR approval, working-day maths (weekends and holidays excluded, half days), balance reservation, overlap and balance checks, in-app notifications, optional Slack/Teams webhook |
-| **Payroll** | Monthly run from salary + allowances − no-pay days; EPF 8/12 %, ETF 3 %, APIT slabs; four-eyes approval; lock; PDF payslips; bank-transfer CSV |
+| **Payroll** | Monthly run from salary + allowances − no-pay days (approved no-pay leave, late joiners and, optionally, unexplained attendance absences); EPF 8/12 %, ETF 3 %, APIT slabs; four-eyes approval; lock; PDF payslips; bank-transfer CSV |
 | **Reports** | Headcount, hires vs exits, attrition, leave utilisation, payroll cost; Excel export; salary data restricted to payroll managers |
 | **REST API** | Bearer-token JSON API (`/api/v1`), OpenAPI spec in `api/openapi.yaml` |
 | **Users & access** | Admin screens to create/edit/deactivate users, link them to employees, change roles, reset passwords (temporary password, forced change at next sign-in, API tokens revoked), plus a roles × permissions matrix; guards against self-lockout and removing the last admin |
@@ -43,7 +43,7 @@ A nice walkthrough: sign in as **employee** → request leave → sign in as **m
 ## Tests
 
 ```bash
-composer test        # PHPUnit: 83 tests against the separate DB_NAME_TEST database
+composer test        # PHPUnit: 93 tests against the separate DB_NAME_TEST database
 ```
 Unit tests cover validation, routing, payroll maths (hand-computed EPF/ETF/APIT cases) and attendance rules. Integration tests cover login/lockout, RBAC, the leave workflow (incl. self-approval and double-decision guards), payroll lifecycle, onboarding, CSV import, API tokens, user administration (last-admin and self-lockout guards, password reset/change) document upload validation, manual attendance corrections and absence counting, and the holiday calendar.
 
@@ -61,4 +61,4 @@ tests/         PHPUnit
 
 ## Payroll assumptions
 
-EPF/ETF are calculated on basic salary after no-pay deductions; the daily rate is basic ÷ 30; APIT uses the monthly bands in `database/migrations/005_apit_slabs.sql` (first band is the tax-free threshold). **Verify all rates against current statutory tables before real use** — they are data, so changing them needs no code change to the bands (EPF/ETF percentages are constants in `PayrollService`).
+**Unexplained absences are opt-in per run** (a checkbox when calculating) and only for months that have ended. An absence is a working day with no attendance record and no approved leave of any kind, after hire and before exit. Employees with no attendance records at all that month are *skipped and flagged*, not docked, so un-tracked staff are never charged a whole month. Each absence day costs basic ÷ 30 (same rule as no-pay leave), is shown on the run page and the payslip, and can be cleared by correcting attendance and recalculating the draft; approval freezes it. Late arrivals and short days are never deducted. EPF/ETF are calculated on basic salary after no-pay deductions; the daily rate is basic ÷ 30; APIT uses the monthly bands in `database/migrations/005_apit_slabs.sql` (first band is the tax-free threshold). **Verify all rates against current statutory tables before real use** — they are data, so changing them needs no code change to the bands (EPF/ETF percentages are constants in `PayrollService`).

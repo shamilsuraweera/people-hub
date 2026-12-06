@@ -34,6 +34,15 @@
   --cx-success:   light-dark(#107836, #4ade80);
   --cx-warning:   light-dark(#8a5300, #fbbf24);
 
+  /* Accent swatches (light / dark). Picking one swaps --cx-brand, see :root[data-accent] below. */
+  --cx-accent-indigo: light-dark(#4f46e5, #9098f8);
+  --cx-accent-violet: light-dark(#7c3aed, #ad91fa);
+  --cx-accent-teal:   light-dark(#0d746b, #2dd4bf);
+  --cx-accent-green:  light-dark(#107836, #4ade80);
+  --cx-accent-orange: light-dark(#b2440c, #fb923c);
+  --cx-accent-amber:  light-dark(#9b5506, #fbbf24);
+  --cx-accent-rose:   light-dark(#c71940, #fb798d);
+
   /* Page canvas: a little off the card colour so cards lift off it */
   --cx-canvas: light-dark(
     color-mix(in oklab, var(--cx-surface-2) 88%, var(--cx-border)),
@@ -101,14 +110,14 @@
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark']  { color-scheme: dark; }
 
-/* --- Accent choices replace --cx-brand (light / dark) --------------------- */
-:root[data-accent='indigo'] { --cx-brand: light-dark(#4f46e5, #9098f8); }
-:root[data-accent='violet'] { --cx-brand: light-dark(#7c3aed, #ad91fa); }
-:root[data-accent='teal']   { --cx-brand: light-dark(#0d746b, #2dd4bf); }
-:root[data-accent='green']  { --cx-brand: light-dark(#107836, #4ade80); }
-:root[data-accent='orange'] { --cx-brand: light-dark(#b2440c, #fb923c); }
-:root[data-accent='amber']  { --cx-brand: light-dark(#9b5506, #fbbf24); }
-:root[data-accent='rose']   { --cx-brand: light-dark(#c71940, #fb798d); }
+/* --- Accent choices replace --cx-brand (swatch variables are defined once in :root above) --- */
+:root[data-accent='indigo'] { --cx-brand: var(--cx-accent-indigo); }
+:root[data-accent='violet'] { --cx-brand: var(--cx-accent-violet); }
+:root[data-accent='teal']   { --cx-brand: var(--cx-accent-teal); }
+:root[data-accent='green']  { --cx-brand: var(--cx-accent-green); }
+:root[data-accent='orange'] { --cx-brand: var(--cx-accent-orange); }
+:root[data-accent='amber']  { --cx-brand: var(--cx-accent-amber); }
+:root[data-accent='rose']   { --cx-brand: var(--cx-accent-rose); }
 
 /* --- Density and corners (pass 2 exposes these in an Appearance screen) --- */
 :root[data-density='compact'] { --cx-control-h: 2rem; --cx-control-h-sm: 1.75rem; --cx-row-py: 0.375rem; }

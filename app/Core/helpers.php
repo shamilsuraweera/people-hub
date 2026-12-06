@@ -40,3 +40,26 @@ function money(mixed $v): string
 {
     return number_format((float) $v, 2);
 }
+
+/** Names in ui/icons.json (the one place icon names are chosen). */
+function icon_names(): array
+{
+    static $names = null;
+    return $names ??= json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/ui/icons.json'), true)['icons'] ?? [];
+}
+
+/** Fluent icon from the SVG sprite. $filled = selected/active/on. Unknown names render nothing. */
+function icon(string $name, bool $filled = false, string $class = 'size-4'): string
+{
+    if (!in_array($name, icon_names(), true)) {
+        return '';
+    }
+    return '<svg class="i ' . e($class) . '" aria-hidden="true" focusable="false"><use href="' . asset('icons.svg') . '#i-' . $name . ($filled ? '-filled' : '') . '"></use></svg>';
+}
+
+/** URL for a file under public/assets with a cache-busting version taken from the file's mtime. */
+function asset(string $path): string
+{
+    $file = dirname(__DIR__, 2) . '/public/assets/' . $path;
+    return '/assets/' . $path . (is_file($file) ? '?v=' . filemtime($file) : '');
+}

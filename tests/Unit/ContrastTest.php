@@ -111,15 +111,21 @@ final class ContrastTest extends TestCase
         return $t;
     }
 
-    /** @return array<string,array{0:string,1:string}> accent => [light, dark] */
-    private function accents(): array
+    /** @return string[] accent names defined as --cx-accent-NAME swatches */
+    private function accentNames(): array
     {
-        preg_match_all("/:root\[data-accent='([a-z]+)'\]\s*\{\s*--cx-brand:\s*light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)/i", $this->css, $m, PREG_SET_ORDER);
-        $out = [];
-        foreach ($m as $row) {
-            $out[$row[1]] = [$row[2], $row[3]];
+        $names = [];
+        foreach (array_keys($this->tokens(0)) as $k) {
+            if (str_starts_with($k, 'accent-')) { $names[] = substr($k, 7); }
         }
-        return $out;
+        return $names;
+    }
+
+    /** every accent must actually be wired to --cx-brand */
+    private function wiredAccents(): array
+    {
+        preg_match_all("/:root\[data-accent='([a-z]+)'\]\s*\{\s*--cx-brand:\s*var\(--cx-accent-([a-z]+)\)/", $this->css, $m, PREG_SET_ORDER);
+        return array_map(fn($r) => $r[1] === $r[2] ? $r[1] : '!' . $r[1], $m);
     }
 
     public static function themes(): array
@@ -135,7 +141,8 @@ final class ContrastTest extends TestCase
         foreach (['bg', 'surface', 'surface-2', 'border', 'fg', 'muted', 'brand', 'brand-fg', 'danger', 'success', 'warning', 'canvas'] as $k) {
             $this->assertArrayHasKey($k, $t, "token --cx-$k missing");
         }
-        $this->assertCount(7, $this->accents(), 'seven accent choices');
+        $this->assertCount(7, $this->accentNames(), 'seven accent choices');
+        $this->assertEqualsCanonicalizing($this->accentNames(), $this->wiredAccents(), 'each swatch has a matching [data-accent] rule');
     }
 
     public function testCanvasDefinitionMatchesTheModelUsedHere(): void
@@ -174,8 +181,8 @@ final class ContrastTest extends TestCase
         $fails = [];
         foreach ([0, 1] as $theme) {
             $t = $this->tokens($theme);
-            foreach ($this->accents() as $name => $pair) {
-                $brand = self::hex($pair[$theme]);
+            foreach ($this->accentNames() as $name) {
+                $brand = $t["accent-$name"];
                 foreach (['bg', 'surface', 'canvas'] as $on) {
                     $r = self::ratio($brand, $t[$on]);
                     if ($r < self::AA) { $fails[] = sprintf('%s/%s text on %s = %.2f', $name, $theme ? 'dark' : 'light', $on, $r); }
